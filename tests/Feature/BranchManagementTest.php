@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Branch;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Support\CountryProfile;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -24,10 +25,10 @@ class BranchManagementTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
 
         $this->tenant = Tenant::create([
-            'name' => 'thrumble.driving-school',
-            'slug' => 'thrumble-driving-school',
-            'email' => 'admin@thrumble.driving-school',
-            'phone' => '+91 98370 43210',
+            'name' => config('branding.name'),
+            'slug' => 'driving-school-suite',
+            'email' => CountryProfile::demoEmail('admin'),
+            'phone' => CountryProfile::phone(),
             'status' => 'active',
             'subscription_plan' => 'Multi-Branch',
             'subscription_status' => 'active',
@@ -35,14 +36,14 @@ class BranchManagementTest extends TestCase
 
         $this->mainBranch = Branch::create([
             'tenant_id' => $this->tenant->id,
-            'code' => 'HQ-AGRA',
-            'name' => 'thrumble.driving-school HQ - Sanjay Place',
-            'phone' => '+91 562 401 2345',
-            'email' => 'sanjayplace@thrumble.driving-school',
-            'address' => 'Plot 42, Block B, Sanjay Place',
-            'city' => 'Agra',
-            'state' => 'Uttar Pradesh',
-            'postal_code' => '282002',
+            'code' => 'HQ-01',
+            'name' => config('branding.name') . ' HQ',
+            'phone' => CountryProfile::phone(),
+            'email' => CountryProfile::brandEmail('hq'),
+            'address' => CountryProfile::street(),
+            'city' => CountryProfile::city(),
+            'state' => CountryProfile::state(),
+            'postal_code' => CountryProfile::postalCode(),
             'is_main_branch' => true,
             'is_active' => true,
         ]);
@@ -51,7 +52,7 @@ class BranchManagementTest extends TestCase
             'tenant_id' => $this->tenant->id,
             'branch_id' => $this->mainBranch->id,
             'role_slug' => 'business_owner',
-            'email' => 'owner@thrumble.driving-school',
+            'email' => CountryProfile::demoEmail('owner'),
         ]);
         $this->owner->syncRoles(['business_owner']);
     }
@@ -72,7 +73,7 @@ class BranchManagementTest extends TestCase
             'name' => 'Tajganj Branch',
             'code' => 'BR-TAJGANJ',
             'phone' => '+91 98371 22334',
-            'email' => 'tajganj@thrumble.driving-school',
+            'email' => CountryProfile::brandEmail('branch2'),
             'address' => 'Fatehabad Road, Tajganj',
             'city' => 'Agra',
             'state' => 'Uttar Pradesh',
@@ -108,7 +109,7 @@ class BranchManagementTest extends TestCase
             'name' => 'Sikandra Training Hub',
             'code' => 'BR-SIKANDRA-HUB',
             'phone' => '+91 98372 99999',
-            'email' => 'sikandra@thrumble.driving-school',
+            'email' => CountryProfile::brandEmail('branch3'),
             'address' => 'Plot 4, Avas Vikas, Sikandra',
             'city' => 'Agra',
             'state' => 'Uttar Pradesh',

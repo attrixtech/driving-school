@@ -117,7 +117,7 @@
 
     <div class="cert-container">
         
-        <div class="header-title">{{ $certificate->tenant?->company?->trade_name ?? 'thrumble.driving-school' }}</div>
+        <div class="header-title">{{ $certificate->tenant?->company?->trade_name ?? config('branding.name') }}</div>
         <div class="sub-header">{{ $certificate->branch?->name }} &bull; Government Approved Motor Training School</div>
 
         <div class="cert-presented">This is to certify that</div>
@@ -156,17 +156,20 @@
             <div class="qr-placeholder">
                 <div>VERIFICATION CODE</div>
                 <div style="font-weight: bold; margin: 2px 0;">{{ substr($certificate->verification_code, 0, 16) }}</div>
-                <div style="font-size: 7.5pt;">Verify online at thrumble.driving-school</div>
+                <div style="font-size: 7.5pt;">Verify online at {{ config('branding.domain') }}</div>
             </div>
 
             <div class="sig-block">
                 Academy Principal / Director<br>
-                For {{ $certificate->tenant?->company?->trade_name ?? 'thrumble.driving-school' }}
+                For {{ $certificate->tenant?->company?->trade_name ?? config('branding.name') }}
             </div>
         </div>
 
         <div style="margin-top: 30px; font-size: 8pt; color: #94a3b8; font-family: 'Arial', sans-serif;">
-            Issued on {{ $certificate->issue_date->format('d F Y') }} &bull; Valid across India for RTO Driving License Test Eligibility
+            Issued on {{ $certificate->issue_date->format('d F Y') }} &bull; Official Driver Training Completion Certificate
+            @if(config('branding.powered_by'))
+                &bull; {{ config('branding.powered_by') }}
+            @endif
         </div>
 
     </div>

@@ -555,11 +555,11 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-700 mb-1">Email Address</label>
-                        <input type="email" name="email" placeholder="name@thrumble.driving-school" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs">
+                        <input type="email" name="email" placeholder="name@{{ config('branding.domain') }}" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-700 mb-1">City / Area</label>
-                        <input type="text" name="city" placeholder="Agra" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs">
+                        <input type="text" name="city" placeholder="{{ \App\Support\CountryProfile::city() }}" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs">
                     </div>
                 </div>
 
@@ -569,7 +569,7 @@
                         <select name="course_id" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs">
                             <option value="">-- Select Course --</option>
                             @foreach($courses as $c)
-                                <option value="{{ $c->id }}">{{ $c->name }} (₹{{ number_format($c->default_fee) }})</option>
+                                <option value="{{ $c->id }}">{{ $c->name }} ({{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($c->default_fee) }})</option>
                             @endforeach
                         </select>
                     </div>

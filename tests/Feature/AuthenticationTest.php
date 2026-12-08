@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Support\CountryProfile;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -21,13 +22,13 @@ class AuthenticationTest extends TestCase
     {
         $response = $this->get('/login');
         $response->assertStatus(200);
-        $response->assertSee('thrumble.driving-school');
+        $response->assertSee(config('branding.name'));
     }
 
     public function test_users_can_authenticate_using_the_login_screen(): void
     {
         $response = $this->post('/login', [
-            'email' => 'owner@thrumble.driving-school',
+            'email' => CountryProfile::demoEmail('owner'),
             'password' => 'password123',
         ]);
 
@@ -37,12 +38,13 @@ class AuthenticationTest extends TestCase
 
     public function test_users_can_quick_login_via_demo_persona(): void
     {
+        $managerEmail = CountryProfile::demoEmail('manager');
         $response = $this->post('/quick-login', [
-            'email' => 'manager@thrumble.driving-school',
+            'email' => $managerEmail,
         ]);
 
         $this->assertAuthenticated();
-        $this->assertEquals('manager@thrumble.driving-school', auth()->user()->email);
+        $this->assertEquals($managerEmail, auth()->user()->email);
         $response->assertRedirect(route('dashboard'));
     }
 

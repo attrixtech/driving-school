@@ -6,6 +6,7 @@ use App\Models\Branch;
 use App\Models\Instructor;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Support\CountryProfile;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -27,10 +28,10 @@ class UserManagementTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
 
         $this->tenant = Tenant::create([
-            'name' => 'thrumble.driving-school',
-            'slug' => 'thrumble-driving-school',
-            'email' => 'admin@thrumble.driving-school',
-            'phone' => '+91 98370 43210',
+            'name' => config('branding.name'),
+            'slug' => 'driving-school-suite',
+            'email' => CountryProfile::demoEmail('admin'),
+            'phone' => CountryProfile::phone(),
             'status' => 'active',
             'subscription_plan' => 'Enterprise',
             'subscription_status' => 'active',
@@ -38,16 +39,16 @@ class UserManagementTest extends TestCase
 
         $this->branch1 = Branch::create([
             'tenant_id' => $this->tenant->id,
-            'name' => 'Sanjay Place Branch',
-            'code' => 'SANJAY',
+            'name' => 'Main Branch',
+            'code' => 'HQ-01',
             'is_main_branch' => true,
             'status' => 'active',
         ]);
 
         $this->branch2 = Branch::create([
             'tenant_id' => $this->tenant->id,
-            'name' => 'Kamla Nagar Branch',
-            'code' => 'KAMLA',
+            'name' => 'East Branch',
+            'code' => 'BR-02',
             'is_main_branch' => false,
             'status' => 'active',
         ]);
@@ -56,7 +57,7 @@ class UserManagementTest extends TestCase
             'tenant_id' => $this->tenant->id,
             'branch_id' => $this->branch1->id,
             'name' => 'Owner Admin',
-            'email' => 'owner@thrumble.driving-school',
+            'email' => CountryProfile::demoEmail('owner'),
             'password' => bcrypt('password123'),
             'role_slug' => 'business_owner',
             'is_active' => true,
@@ -76,9 +77,10 @@ class UserManagementTest extends TestCase
 
     public function test_business_owner_can_create_new_staff_user(): void
     {
+        $staffEmail = CountryProfile::demoEmail('pooja.sharma');
         $userData = [
             'name' => 'Pooja Sharma',
-            'email' => 'pooja.sharma@thrumble.driving-school',
+            'email' => $staffEmail,
             'phone' => '9888877777',
             'role_slug' => 'branch_manager',
             'branch_id' => $this->branch1->id,
@@ -95,12 +97,12 @@ class UserManagementTest extends TestCase
         $this->assertDatabaseHas('users', [
             'tenant_id' => $this->tenant->id,
             'name' => 'Pooja Sharma',
-            'email' => 'pooja.sharma@thrumble.driving-school',
+            'email' => $staffEmail,
             'role_slug' => 'branch_manager',
             'is_active' => true,
         ]);
 
-        $createdUser = User::where('email', 'pooja.sharma@thrumble.driving-school')->first();
+        $createdUser = User::where('email', $staffEmail)->first();
         $this->assertNotNull($createdUser);
         $this->assertTrue(Hash::check('secret123', $createdUser->password));
         $this->assertCount(2, $createdUser->branches);
@@ -108,15 +110,16 @@ class UserManagementTest extends TestCase
 
     public function test_creating_instructor_user_automatically_creates_instructor_record(): void
     {
+        $instEmail = CountryProfile::demoEmail('ravi.instructor');
         $userData = [
             'name' => 'Ravi Instructor',
-            'email' => 'ravi.instructor@thrumble.driving-school',
+            'email' => $instEmail,
             'phone' => '9811122233',
             'role_slug' => 'instructor',
             'branch_id' => $this->branch1->id,
             'branches' => [$this->branch1->id],
             'password' => 'instructor123',
-            'license_number' => 'UP-80-2024-9988',
+            'license_number' => 'DL-2024-9988',
             'is_active' => '1',
         ];
 
@@ -124,11 +127,11 @@ class UserManagementTest extends TestCase
 
         $response->assertRedirect('/users');
         $this->assertDatabaseHas('users', [
-            'email' => 'ravi.instructor@thrumble.driving-school',
+            'email' => $instEmail,
             'role_slug' => 'instructor',
         ]);
 
-        $createdUser = User::where('email', 'ravi.instructor@thrumble.driving-school')->first();
+        $createdUser = User::where('email', $instEmail)->first();
         $this->assertNotNull($createdUser);
 
         // Verify Instructor table entry
@@ -136,7 +139,7 @@ class UserManagementTest extends TestCase
             'tenant_id' => $this->tenant->id,
             'user_id' => $createdUser->id,
             'name' => 'Ravi Instructor',
-            'email' => 'ravi.instructor@thrumble.driving-school',
+            'email' => $instEmail,
         ]);
     }
 
@@ -146,7 +149,7 @@ class UserManagementTest extends TestCase
             'tenant_id' => $this->tenant->id,
             'branch_id' => $this->branch1->id,
             'name' => 'Arun Staff',
-            'email' => 'arun@thrumble.driving-school',
+            'email' => CountryProfile::demoEmail('arun'),
             'phone' => '9123456789',
             'role_slug' => 'admission_executive',
             'password' => bcrypt('password123'),
@@ -154,9 +157,10 @@ class UserManagementTest extends TestCase
         ]);
 
         // 1. Update User
+        $updatedEmail = CountryProfile::demoEmail('arun.updated');
         $response = $this->actingAs($this->owner)->post("/users/{$staff->id}", [
             'name' => 'Arun Kumar Updated',
-            'email' => 'arun.updated@thrumble.driving-school',
+            'email' => $updatedEmail,
             'phone' => '9999988888',
             'role_slug' => 'branch_manager',
             'branch_id' => $this->branch2->id,
@@ -168,7 +172,7 @@ class UserManagementTest extends TestCase
         $this->assertDatabaseHas('users', [
             'id' => $staff->id,
             'name' => 'Arun Kumar Updated',
-            'email' => 'arun.updated@thrumble.driving-school',
+            'email' => $updatedEmail,
             'role_slug' => 'branch_manager',
             'branch_id' => $this->branch2->id,
         ]);

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Student;
 use App\Models\User;
+use App\Support\CountryProfile;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -20,7 +21,7 @@ class RbacPermissionsTest extends TestCase
 
     public function test_super_admin_can_access_all_modules_including_saas_tenants(): void
     {
-        $superAdmin = User::withoutGlobalScopes()->where('email', 'superadmin@thrumble.driving-school')->first();
+        $superAdmin = User::withoutGlobalScopes()->where('email', CountryProfile::demoEmail('superadmin'))->first();
 
         $this->assertTrue($superAdmin->hasRole('super_admin'));
 
@@ -30,7 +31,7 @@ class RbacPermissionsTest extends TestCase
 
     public function test_business_owner_can_manage_tenant_but_cannot_access_superadmin(): void
     {
-        $owner = User::where('email', 'owner@thrumble.driving-school')->first();
+        $owner = User::where('email', CountryProfile::demoEmail('owner'))->first();
 
         $this->assertTrue($owner->hasRole('business_owner'));
 
@@ -46,7 +47,7 @@ class RbacPermissionsTest extends TestCase
 
     public function test_branch_manager_can_run_operations_but_cannot_manage_users_branches_settings_or_superadmin(): void
     {
-        $manager = User::where('email', 'manager@thrumble.driving-school')->first();
+        $manager = User::where('email', CountryProfile::demoEmail('manager'))->first();
 
         $this->assertTrue($manager->hasRole('branch_manager'));
 
@@ -65,7 +66,7 @@ class RbacPermissionsTest extends TestCase
 
     public function test_admission_executive_access_boundaries(): void
     {
-        $admissions = User::where('email', 'admissions@thrumble.driving-school')->first();
+        $admissions = User::where('email', CountryProfile::demoEmail('admissions'))->first();
 
         $this->assertTrue($admissions->hasRole('admission_executive'));
 
@@ -85,7 +86,7 @@ class RbacPermissionsTest extends TestCase
 
     public function test_instructor_access_boundaries(): void
     {
-        $instructor = User::where('email', 'rajesh.instructor@thrumble.driving-school')->first();
+        $instructor = User::where('email', CountryProfile::demoEmail('instructor'))->first();
 
         $this->assertTrue($instructor->hasRole('instructor'));
 
@@ -110,26 +111,27 @@ class RbacPermissionsTest extends TestCase
 
     public function test_student_is_restricted_to_own_portal_and_theory_hub(): void
     {
-        $studentUser = User::where('email', 'student@thrumble.driving-school')->first();
+        $studentEmail = CountryProfile::demoEmail('student');
+        $studentUser = User::where('email', $studentEmail)->first();
         $otherStudent = Student::where('user_id', '!=', $studentUser->id)->orWhereNull('user_id')->first();
 
         $this->assertTrue($studentUser->hasRole('student'));
 
         // Quick-login redirects student directly to student portal
-        $this->post('/quick-login', ['email' => 'student@thrumble.driving-school'])
+        $this->post('/quick-login', ['email' => $studentEmail])
             ->assertRedirect(route('student.portal'));
 
         // Allowed routes
         $portalResponse = $this->actingAs($studentUser)->get('/student/portal');
         $portalResponse->assertStatus(200);
-        $portalResponse->assertSee('Arjun Verma');
+        $portalResponse->assertSee($studentUser->name);
         $portalResponse->assertDontSee('Staff Switcher');
 
-        // Attempting to view another student via query param still only shows Arjun's profile
+        // Attempting to view another student via query param still only shows the logged-in student's profile
         if ($otherStudent) {
             $tamperedResponse = $this->actingAs($studentUser)->get('/student/portal?student_id=' . $otherStudent->id);
             $tamperedResponse->assertStatus(200);
-            $tamperedResponse->assertSee('Arjun Verma');
+            $tamperedResponse->assertSee($studentUser->name);
             $tamperedResponse->assertDontSee($otherStudent->full_name);
         }
 

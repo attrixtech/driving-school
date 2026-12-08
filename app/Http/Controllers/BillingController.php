@@ -70,7 +70,7 @@ class BillingController extends Controller
 
         $payment = $billingService->recordPayment($validated);
 
-        return redirect()->back()->with('success', "Payment of ₹" . number_format($payment->amount, 2) . " recorded. Receipt #{$payment->receipt_number}");
+        return redirect()->back()->with('success', "Payment of " . \App\Support\CountryProfile::formatMoney($payment->amount) . " recorded. Receipt #{$payment->receipt_number}");
     }
 
     public function expenses(Request $request)
@@ -107,6 +107,6 @@ class BillingController extends Controller
 
         $expense = $billingService->recordExpense($validated);
 
-        return redirect()->back()->with('success', "Expense of ₹" . number_format($expense->amount, 2) . " ({$expense->title}) recorded.");
+        return redirect()->back()->with('success', "Expense of " . \App\Support\CountryProfile::formatMoney($expense->amount) . " ({$expense->title}) recorded.");
     }
 }

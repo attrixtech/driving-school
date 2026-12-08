@@ -306,37 +306,37 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block font-semibold text-slate-700 mb-1">Contact Phone</label>
-                            <input type="tel" name="phone" placeholder="e.g. +91 562 403 4321"
+                            <input type="tel" name="phone" placeholder="e.g. {{ \App\Support\CountryProfile::phone() }}"
                                    class="w-full px-2.5 py-1.5 border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
                         </div>
 
                         <div>
                             <label class="block font-semibold text-slate-700 mb-1">Official Branch Email</label>
-                            <input type="email" name="email" placeholder="e.g. dayalbagh@thrumble.driving-school"
+                            <input type="email" name="email" placeholder="e.g. branch@{{ config('branding.domain') }}"
                                    class="w-full px-2.5 py-1.5 border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
                         </div>
                     </div>
 
                     <div>
                         <label class="block font-semibold text-slate-700 mb-1">Premises Address</label>
-                        <input type="text" name="address" placeholder="e.g. 100 Feet Road, Dayalbagh, Near Bhagwan Talkies"
+                        <input type="text" name="address" placeholder="e.g. {{ \App\Support\CountryProfile::street() }}"
                                class="w-full px-2.5 py-1.5 border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
                     </div>
 
                     <div class="grid grid-cols-3 gap-2.5">
                         <div>
                             <label class="block font-semibold text-slate-700 mb-1">City <span class="text-rose-500">*</span></label>
-                            <input type="text" name="city" value="Agra" required
+                            <input type="text" name="city" value="{{ \App\Support\CountryProfile::city() }}" required
                                    class="w-full px-2.5 py-1.5 border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
                         </div>
                         <div>
                             <label class="block font-semibold text-slate-700 mb-1">State <span class="text-rose-500">*</span></label>
-                            <input type="text" name="state" value="Uttar Pradesh" required
+                            <input type="text" name="state" value="{{ \App\Support\CountryProfile::state() }}" required
                                    class="w-full px-2.5 py-1.5 border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
                         </div>
                         <div>
-                            <label class="block font-semibold text-slate-700 mb-1">Postal PIN Code</label>
-                            <input type="text" name="postal_code" placeholder="282005"
+                            <label class="block font-semibold text-slate-700 mb-1">Postal Code</label>
+                            <input type="text" name="postal_code" placeholder="{{ \App\Support\CountryProfile::postalCode() }}"
                                    class="w-full px-2.5 py-1.5 border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
                         </div>
                     </div>

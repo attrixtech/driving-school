@@ -137,7 +137,7 @@ class VehicleController extends Controller
             $vehicle->update(['odometer_reading' => $validated['odometer_reading']]);
         }
 
-        return redirect()->back()->with('success', "Fuel log of ₹{$totalCost} recorded for {$vehicle->registration_number}.");
+        return redirect()->back()->with('success', "Fuel log of " . \App\Support\CountryProfile::formatMoney($totalCost) . " recorded for {$vehicle->registration_number}.");
     }
 
     public function storeMaintenance(Request $request)

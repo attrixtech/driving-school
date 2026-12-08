@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Certificate Verification | thrumble.driving-school</title>
+    <title>Certificate Verification | {{ config('branding.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="h-full flex items-center justify-center p-4">
@@ -53,12 +53,28 @@
         </div>
 
         <div class="text-center text-[10px] text-slate-400 pt-2 border-t border-slate-100 space-y-1">
-            <div>Authenticated via thrumble.driving-school Security Infrastructure.</div>
+            <div>Authenticated via {{ config('branding.name') }} Security Infrastructure.</div>
+            @if(config('branding.footer.show_credits') && (config('branding.footer.credit_text') || config('branding.footer.secondary_credit_text')))
             <div>
-                Developed by <a href="https://www.attrixtech.com" target="_blank" rel="noopener noreferrer" class="text-slate-600 font-semibold hover:underline">Attrix Technologies</a>
-                &bull;
-                Marketing by <a href="https://www.infusionn.in" target="_blank" rel="noopener noreferrer" class="text-slate-600 font-semibold hover:underline">Infusionn</a>
+                @if(config('branding.footer.credit_text'))
+                    @if(config('branding.footer.credit_url'))
+                        <a href="{{ config('branding.footer.credit_url') }}" target="_blank" rel="noopener noreferrer" class="text-slate-600 font-semibold hover:underline">{{ config('branding.footer.credit_text') }}</a>
+                    @else
+                        <span class="text-slate-600 font-semibold">{{ config('branding.footer.credit_text') }}</span>
+                    @endif
+                @endif
+                @if(config('branding.footer.credit_text') && config('branding.footer.secondary_credit_text'))
+                    &bull;
+                @endif
+                @if(config('branding.footer.secondary_credit_text'))
+                    @if(config('branding.footer.secondary_credit_url'))
+                        <a href="{{ config('branding.footer.secondary_credit_url') }}" target="_blank" rel="noopener noreferrer" class="text-slate-600 font-semibold hover:underline">{{ config('branding.footer.secondary_credit_text') }}</a>
+                    @else
+                        <span class="text-slate-600 font-semibold">{{ config('branding.footer.secondary_credit_text') }}</span>
+                    @endif
+                @endif
             </div>
+            @endif
         </div>
 
     </div>

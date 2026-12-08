@@ -10,6 +10,7 @@ use App\Models\Invoice;
 use App\Models\StudentProgress;
 use App\Models\User;
 use App\Services\AdmissionService;
+use App\Support\CountryProfile;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -26,7 +27,7 @@ class AdmissionsWorkflowTest extends TestCase
 
     public function test_admission_service_creates_admission_invoice_and_progress(): void
     {
-        $owner = User::where('email', 'owner@thrumble.driving-school')->first();
+        $owner = User::where('email', CountryProfile::demoEmail('owner'))->first();
         $this->actingAs($owner);
 
         $branch = Branch::first();
@@ -56,10 +57,10 @@ class AdmissionsWorkflowTest extends TestCase
         $this->assertEquals('Kunal', $student->first_name);
         $this->assertStringStartsWith('STU-', $student->student_code);
 
-        // Verify Invoice was created with 18% GST
+        // Verify Invoice was created with configured tax rate
         $invoice = Invoice::where('admission_id', $admission->id)->first();
         $this->assertNotNull($invoice);
-        $this->assertEquals(18.0, $invoice->tax_rate);
+        $this->assertEquals(CountryProfile::taxRate(), $invoice->tax_rate);
         $this->assertEquals(3000.00, $invoice->paid_amount);
         $this->assertGreaterThan(0, $invoice->balance_amount);
         $this->assertEquals('partially_paid', $invoice->status);
@@ -73,7 +74,7 @@ class AdmissionsWorkflowTest extends TestCase
 
     public function test_crm_leads_page_displays_call_logs_and_followup_history(): void
     {
-        $owner = User::where('email', 'owner@thrumble.driving-school')->first();
+        $owner = User::where('email', CountryProfile::demoEmail('owner'))->first();
         $this->actingAs($owner);
 
         $response = $this->withSession([
@@ -91,7 +92,7 @@ class AdmissionsWorkflowTest extends TestCase
 
     public function test_can_log_followup_and_retrieve_call_logs_api(): void
     {
-        $owner = User::where('email', 'owner@thrumble.driving-school')->first();
+        $owner = User::where('email', CountryProfile::demoEmail('owner'))->first();
         $this->actingAs($owner);
 
         $lead = \App\Models\Lead::first();

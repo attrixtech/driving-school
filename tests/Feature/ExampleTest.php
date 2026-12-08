@@ -20,6 +20,6 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/portal');
         $response->assertStatus(200);
-        $response->assertSee('thrumble.driving-school');
+        $response->assertSee(config('branding.name'));
     }
 }

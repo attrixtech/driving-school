@@ -23,29 +23,30 @@
             Financial Health & Monthly Profitability
         </h2>
 
+        @php($curr = \App\Support\CountryProfile::currencySymbol())
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
             <div class="p-3 bg-emerald-50/60 border border-emerald-200 rounded">
                 <div class="text-[10px] uppercase font-bold text-emerald-800">Month Fee Collections</div>
-                <div class="text-lg font-bold text-emerald-700 mt-1">₹{{ number_format($fin['month_collection'], 2) }}</div>
-                <div class="text-[10px] text-slate-500 mt-0.5">Total collected: ₹{{ number_format($fin['total_collection'], 2) }}</div>
+                <div class="text-lg font-bold text-emerald-700 mt-1">{{ $curr }}{{ number_format($fin['month_collection'], 2) }}</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Total collected: {{ $curr }}{{ number_format($fin['total_collection'], 2) }}</div>
             </div>
 
             <div class="p-3 bg-rose-50/60 border border-rose-200 rounded">
                 <div class="text-[10px] uppercase font-bold text-rose-800">Month Operating Expenses</div>
-                <div class="text-lg font-bold text-rose-700 mt-1">₹{{ number_format($fin['month_expenses'], 2) }}</div>
-                <div class="text-[10px] text-slate-500 mt-0.5">Total expenses: ₹{{ number_format($fin['total_expenses'], 2) }}</div>
+                <div class="text-lg font-bold text-rose-700 mt-1">{{ $curr }}{{ number_format($fin['month_expenses'], 2) }}</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Total expenses: {{ $curr }}{{ number_format($fin['total_expenses'], 2) }}</div>
             </div>
 
             <div class="p-3 bg-blue-50/60 border border-blue-200 rounded">
                 <div class="text-[10px] uppercase font-bold text-blue-800">Estimated Net Profit</div>
-                <div class="text-lg font-bold text-blue-700 mt-1">₹{{ number_format($fin['estimated_profit'], 2) }}</div>
+                <div class="text-lg font-bold text-blue-700 mt-1">{{ $curr }}{{ number_format($fin['estimated_profit'], 2) }}</div>
                 <div class="text-[10px] text-slate-500 mt-0.5">Operating Margin</div>
             </div>
 
             <div class="p-3 bg-amber-50/60 border border-amber-200 rounded">
                 <div class="text-[10px] uppercase font-bold text-amber-800">Outstanding Receivables</div>
-                <div class="text-lg font-bold text-amber-700 mt-1">₹{{ number_format($fin['total_outstanding'], 2) }}</div>
-                <div class="text-[10px] text-slate-500 mt-0.5">Total invoiced: ₹{{ number_format($fin['total_invoiced'], 2) }}</div>
+                <div class="text-lg font-bold text-amber-700 mt-1">{{ $curr }}{{ number_format($fin['total_outstanding'], 2) }}</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Total invoiced: {{ $curr }}{{ number_format($fin['total_invoiced'], 2) }}</div>
             </div>
         </div>
     </div>
@@ -64,7 +65,7 @@
                             <div class="text-[10px] text-slate-400">{{ $cs->count }} student enrollments</div>
                         </div>
                         <div class="text-right">
-                            <div class="font-bold text-blue-700">₹{{ number_format($cs->total_revenue, 2) }}</div>
+                            <div class="font-bold text-blue-700">{{ $curr }}{{ number_format($cs->total_revenue, 2) }}</div>
                             <span class="text-[10px] font-mono text-slate-400">Total Billed</span>
                         </div>
                     </div>
@@ -82,7 +83,7 @@
                             {{ str_replace('_', ' ', $ec->expense_category) }}
                         </div>
                         <div class="font-bold text-rose-700">
-                            ₹{{ number_format($ec->total, 2) }}
+                            {{ $curr }}{{ number_format($ec->total, 2) }}
                         </div>
                     </div>
                 @endforeach
@@ -141,7 +142,7 @@
                                 <td class="py-2 font-mono text-slate-600">{{ number_format($veh->odometer_reading) }} km</td>
                                 <td class="py-2 font-semibold text-slate-800">{{ $veh->lesson_schedules_count }}</td>
                                 <td class="py-2 text-right font-bold text-rose-700">
-                                    ₹{{ number_format(($veh->total_fuel_cost ?? 0) + ($veh->total_maintenance_cost ?? 0), 2) }}
+                                    {{ $curr }}{{ number_format(($veh->total_fuel_cost ?? 0) + ($veh->total_maintenance_cost ?? 0), 2) }}
                                 </td>
                             </tr>
                         @endforeach

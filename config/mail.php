@@ -111,8 +111,8 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@thrumble.driving-school'),
-        'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'thrumble.driving-school')),
+        'address' => env('MAIL_FROM_ADDRESS', 'info@example.com'),
+        'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Driving School Suite')),
     ],
 
 ];

@@ -47,7 +47,7 @@
                                 <div class="text-[10px] text-slate-400 font-mono">{{ $pmt->student?->student_code }}</div>
                             </td>
                             <td class="py-2.5 px-3 whitespace-nowrap font-bold text-emerald-700">
-                                ₹{{ number_format($pmt->amount, 2) }}
+                                {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($pmt->amount, 2) }}
                             </td>
                             <td class="py-2.5 px-3 whitespace-nowrap">
                                 <span class="px-1.5 py-0.2 rounded text-[10px] font-bold uppercase bg-slate-100 text-slate-700 border border-slate-200">
@@ -106,7 +106,7 @@
                         <option value="">-- Auto-allocate or General Installment --</option>
                         @foreach($pendingInvoices as $pi)
                             <option value="{{ $pi->id }}">
-                                {{ $pi->invoice_number }} - {{ $pi->student?->full_name }} (Balance: ₹{{ number_format($pi->balance_amount, 2) }})
+                                {{ $pi->invoice_number }} - {{ $pi->student?->full_name }} (Balance: {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($pi->balance_amount, 2) }})
                             </option>
                         @endforeach
                     </select>
@@ -114,7 +114,7 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Payment Amount (₹) *</label>
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Payment Amount ({{ \App\Support\CountryProfile::currencySymbol() }}) *</label>
                         <input type="number" step="0.01" name="amount" required placeholder="3000.00" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs font-bold text-slate-900">
                     </div>
                     <div>

@@ -261,11 +261,16 @@
                 </div>
             </div>
 
+            @php
+                $curr = \App\Support\CountryProfile::currencySymbol();
+                $taxLabel = \App\Support\CountryProfile::taxLabel();
+                $taxRate = \App\Support\CountryProfile::taxRate();
+            @endphp
             <!-- Invoices & Payment Receipts -->
             <div class="bg-white border border-slate-200 rounded overflow-hidden shadow-sm">
                 <div class="p-2.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
                     <span class="text-xs font-bold text-slate-700">Fee Invoices & Payment Receipts</span>
-                    <span class="text-[10px] text-slate-400">GST SAC 999293 Tax Vouchers</span>
+                    <span class="text-[10px] text-slate-400">{{ $taxLabel }} Tax Vouchers</span>
                 </div>
                 <div class="p-3">
                     @if($student->latestAdmission && $student->latestAdmission->invoices->count() > 0)
@@ -280,11 +285,11 @@
                                         </span>
                                     </div>
                                     <div class="text-[11px] text-slate-500 mt-0.5">
-                                        Total: <strong>₹{{ number_format((float)($inv->total_amount ?? 0), 2) }}</strong> (incl. 18% GST) | Paid: <strong class="text-emerald-700">₹{{ number_format((float)($inv->paid_amount ?? 0), 2) }}</strong> | Due: <strong class="text-rose-700">₹{{ number_format((float)($inv->due_amount ?? 0), 2) }}</strong>
+                                        Total: <strong>{{ $curr }}{{ number_format((float)($inv->total_amount ?? 0), 2) }}</strong> (incl. {{ $taxRate }}% {{ $taxLabel }}) | Paid: <strong class="text-emerald-700">{{ $curr }}{{ number_format((float)($inv->paid_amount ?? 0), 2) }}</strong> | Due: <strong class="text-rose-700">{{ $curr }}{{ number_format((float)($inv->due_amount ?? 0), 2) }}</strong>
                                     </div>
                                 </div>
                                 <a href="{{ route('billing.invoices.show', $inv->id) }}" target="_blank" class="px-2.5 py-1 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded text-xs font-medium transition-colors">
-                                    View GST Invoice
+                                    View {{ $taxLabel }} Invoice
                                 </a>
                             </div>
                             @endforeach

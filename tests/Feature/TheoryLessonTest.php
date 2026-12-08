@@ -9,6 +9,7 @@ use App\Models\StudentProgress;
 use App\Models\Tenant;
 use App\Models\TheoryClass;
 use App\Models\User;
+use App\Support\CountryProfile;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -28,7 +29,7 @@ class TheoryLessonTest extends TestCase
         parent::setUp();
         $this->seed(DatabaseSeeder::class);
 
-        $this->owner = User::where('email', 'owner@thrumble.driving-school')->first();
+        $this->owner = User::where('email', CountryProfile::demoEmail('owner'))->first();
         $this->student = Student::first();
         $this->instructor = Instructor::first();
         $this->branch = Branch::first();

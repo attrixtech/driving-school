@@ -31,6 +31,7 @@ use App\Models\VehicleFuelLog;
 use App\Models\VehicleMaintenance;
 use App\Services\AdmissionService;
 use App\Services\BillingService;
+use App\Support\CountryProfile;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -43,27 +44,40 @@ class DatabaseSeeder extends Seeder
         // 1. ROLES & PERMISSIONS (Spatie)
         $this->call(RolePermissionSeeder::class);
 
+        $seedCountry = CountryProfile::seedCode();
+        $brandName = config('branding.name');
+        $brandDomain = config('branding.domain');
+        $loc0 = CountryProfile::sampleLocation(0, $seedCountry);
+        $loc1 = CountryProfile::sampleLocation(1, $seedCountry);
+        $loc2 = CountryProfile::sampleLocation(2, $seedCountry);
+        $ownerName = CountryProfile::samplePerson(0, $seedCountry);
+        $managerName = CountryProfile::samplePerson(1, $seedCountry);
+        $admissionsName = CountryProfile::samplePerson(2, $seedCountry);
+        $inst1Name = CountryProfile::samplePerson(3, $seedCountry);
+        $inst2Name = CountryProfile::samplePerson(4, $seedCountry);
+        $inst3Name = CountryProfile::samplePerson(5, $seedCountry);
+
         // 2. PLATFORM SUPER ADMIN
         $superAdmin = User::create([
             'tenant_id' => null,
             'branch_id' => null,
-            'name' => 'thrumble.driving-school Master Admin',
-            'email' => 'superadmin@thrumble.driving-school',
-            'phone' => '+91 98370 00000',
+            'name' => "{$brandName} Master Admin",
+            'email' => CountryProfile::demoEmail('superadmin'),
+            'phone' => CountryProfile::phone($seedCountry),
             'password' => Hash::make('password123'),
             'role_slug' => 'super_admin',
             'is_active' => true,
         ]);
         $superAdmin->syncRoles(['super_admin']);
 
-        // 3. TENANT (thrumble.driving-school)
+        // 3. TENANT
         $tenant = Tenant::create([
-            'name' => 'thrumble.driving-school',
-            'slug' => 'thrumble-driving-school',
-            'domain' => 'thrumble.driving-school',
-            'contact_person' => 'Vikramaditya Rao',
-            'email' => 'owner@thrumble.driving-school',
-            'phone' => '+91 98370 43210',
+            'name' => $brandName,
+            'slug' => Str::slug($brandName),
+            'domain' => $brandDomain,
+            'contact_person' => $ownerName,
+            'email' => CountryProfile::demoEmail('owner'),
+            'phone' => CountryProfile::phone($seedCountry),
             'status' => 'active',
             'subscription_plan' => 'premium',
             'subscription_status' => 'active',
@@ -72,9 +86,9 @@ class DatabaseSeeder extends Seeder
             'max_students' => 2000,
             'max_vehicles' => 50,
             'settings' => [
-                'currency' => 'INR',
-                'timezone' => 'Asia/Kolkata',
-                'gst_rate' => 18,
+                'currency' => CountryProfile::currencyCode($seedCountry),
+                'timezone' => CountryProfile::timezone($seedCountry),
+                'gst_rate' => CountryProfile::taxRate($seedCountry),
                 'allow_student_portal' => true,
             ],
         ]);
@@ -84,34 +98,34 @@ class DatabaseSeeder extends Seeder
         // 4. COMPANY PROFILE
         $company = Company::create([
             'tenant_id' => $tenant->id,
-            'legal_name' => 'thrumble.driving-school Pvt Ltd',
-            'trade_name' => 'thrumble.driving-school',
-            'registration_number' => 'U74999UP2018PTC112345',
-            'gstin' => '09AABCT1234F1Z8',
-            'phone' => '+91 562 401 2345',
-            'email' => 'contact@thrumble.driving-school',
-            'website' => 'https://thrumble.driving-school',
-            'address' => 'Plot 42, Block B, Sanjay Place, Civil Lines',
-            'city' => 'Agra',
-            'state' => 'Uttar Pradesh',
-            'postal_code' => '282002',
-            'country' => 'India',
-            'currency' => 'INR',
-            'currency_symbol' => '₹',
+            'legal_name' => $brandName,
+            'trade_name' => $brandName,
+            'registration_number' => 'REG-' . date('Y') . '-112345',
+            'gstin' => CountryProfile::taxId($seedCountry),
+            'phone' => CountryProfile::phone($seedCountry),
+            'email' => CountryProfile::brandEmail(),
+            'website' => 'https://' . $brandDomain,
+            'address' => CountryProfile::street($seedCountry),
+            'city' => CountryProfile::city($seedCountry),
+            'state' => CountryProfile::state($seedCountry),
+            'postal_code' => CountryProfile::postalCode($seedCountry),
+            'country' => CountryProfile::countryName($seedCountry),
+            'currency' => CountryProfile::currencyCode($seedCountry),
+            'currency_symbol' => CountryProfile::currencySymbol($seedCountry),
         ]);
 
         // 5. BRANCHES
         $branchMain = Branch::create([
             'tenant_id' => $tenant->id,
             'company_id' => $company->id,
-            'name' => 'Sanjay Place Main Branch',
-            'code' => 'SANJAY-01',
-            'phone' => '+91 562 401 2345',
-            'email' => 'sanjayplace@thrumble.driving-school',
-            'address' => 'Plot 42, Block B, Sanjay Place, Civil Lines',
-            'city' => 'Agra',
-            'state' => 'Uttar Pradesh',
-            'postal_code' => '282002',
+            'name' => $loc0['city'] . ' Main Branch',
+            'code' => 'HQ-01',
+            'phone' => CountryProfile::phone($seedCountry),
+            'email' => CountryProfile::brandEmail('hq'),
+            'address' => $loc0['street'],
+            'city' => $loc0['city'],
+            'state' => $loc0['state'],
+            'postal_code' => $loc0['postal_code'],
             'is_main_branch' => true,
             'is_active' => true,
         ]);
@@ -119,14 +133,14 @@ class DatabaseSeeder extends Seeder
         $branchKamlaNagar = Branch::create([
             'tenant_id' => $tenant->id,
             'company_id' => $company->id,
-            'name' => 'Kamla Nagar Branch',
-            'code' => 'KAMLA-02',
-            'phone' => '+91 562 402 6789',
-            'email' => 'kamlanagar@thrumble.driving-school',
-            'address' => '14/2, Main Market Road, Kamla Nagar',
-            'city' => 'Agra',
-            'state' => 'Uttar Pradesh',
-            'postal_code' => '282005',
+            'name' => $loc1['city'] . ' Branch',
+            'code' => 'BR-02',
+            'phone' => CountryProfile::samplePhone(1, $seedCountry),
+            'email' => CountryProfile::brandEmail('branch2'),
+            'address' => $loc1['street'],
+            'city' => $loc1['city'],
+            'state' => $loc1['state'],
+            'postal_code' => $loc1['postal_code'],
             'is_main_branch' => false,
             'is_active' => true,
         ]);
@@ -135,9 +149,9 @@ class DatabaseSeeder extends Seeder
         $owner = User::create([
             'tenant_id' => $tenant->id,
             'branch_id' => $branchMain->id,
-            'name' => 'Vikramaditya Rao (Owner)',
-            'email' => 'owner@thrumble.driving-school',
-            'phone' => '+91 98370 43210',
+            'name' => "{$ownerName} (Owner)",
+            'email' => CountryProfile::demoEmail('owner'),
+            'phone' => CountryProfile::samplePhone(0, $seedCountry),
             'password' => Hash::make('password123'),
             'role_slug' => 'business_owner',
             'is_active' => true,
@@ -147,9 +161,9 @@ class DatabaseSeeder extends Seeder
         $manager = User::create([
             'tenant_id' => $tenant->id,
             'branch_id' => $branchKamlaNagar->id,
-            'name' => 'Arvind Swamy (Manager)',
-            'email' => 'manager@thrumble.driving-school',
-            'phone' => '+91 98370 43211',
+            'name' => "{$managerName} (Manager)",
+            'email' => CountryProfile::demoEmail('manager'),
+            'phone' => CountryProfile::samplePhone(1, $seedCountry),
             'password' => Hash::make('password123'),
             'role_slug' => 'branch_manager',
             'is_active' => true,
@@ -159,9 +173,9 @@ class DatabaseSeeder extends Seeder
         $admissionExec = User::create([
             'tenant_id' => $tenant->id,
             'branch_id' => $branchMain->id,
-            'name' => 'Kavita Menon (Admissions)',
-            'email' => 'admissions@thrumble.driving-school',
-            'phone' => '+91 98370 43212',
+            'name' => "{$admissionsName} (Admissions)",
+            'email' => CountryProfile::demoEmail('admissions'),
+            'phone' => CountryProfile::samplePhone(2, $seedCountry),
             'password' => Hash::make('password123'),
             'role_slug' => 'admission_executive',
             'is_active' => true,
@@ -282,9 +296,9 @@ class DatabaseSeeder extends Seeder
         $instUser1 = User::create([
             'tenant_id' => $tenant->id,
             'branch_id' => $branchMain->id,
-            'name' => 'Rajesh Sharma',
-            'email' => 'rajesh.instructor@thrumble.driving-school',
-            'phone' => '+91 98370 11223',
+            'name' => $inst1Name,
+            'email' => CountryProfile::demoEmail('instructor'),
+            'phone' => CountryProfile::samplePhone(3, $seedCountry),
             'password' => Hash::make('password123'),
             'role_slug' => 'instructor',
             'is_active' => true,
@@ -296,10 +310,10 @@ class DatabaseSeeder extends Seeder
             'branch_id' => $branchMain->id,
             'user_id' => $instUser1->id,
             'instructor_code' => 'INST-001',
-            'name' => 'Rajesh Sharma',
-            'phone' => '+91 98370 11223',
-            'email' => 'rajesh.instructor@thrumble.driving-school',
-            'license_number' => 'UP-80-2012-0019845',
+            'name' => $inst1Name,
+            'phone' => CountryProfile::samplePhone(3, $seedCountry),
+            'email' => CountryProfile::demoEmail('instructor'),
+            'license_number' => 'DL-2012-0019845',
             'license_expiry_date' => now()->addYears(3),
             'experience_years' => 9,
             'vehicle_types' => ['LMV', 'MCWG'],
@@ -307,15 +321,15 @@ class DatabaseSeeder extends Seeder
             'hourly_rate' => 250.00,
             'monthly_salary' => 28000.00,
             'rating' => 4.90,
-            'address' => 'Sanjay Place, Civil Lines, Agra',
+            'address' => $loc0['full'],
         ]);
 
         $instUser2 = User::create([
             'tenant_id' => $tenant->id,
             'branch_id' => $branchMain->id,
-            'name' => 'Suresh Kumar',
-            'email' => 'suresh.instructor@thrumble.driving-school',
-            'phone' => '+91 98370 44556',
+            'name' => $inst2Name,
+            'email' => CountryProfile::demoEmail('instructor2'),
+            'phone' => CountryProfile::samplePhone(4, $seedCountry),
             'password' => Hash::make('password123'),
             'role_slug' => 'instructor',
             'is_active' => true,
@@ -327,10 +341,10 @@ class DatabaseSeeder extends Seeder
             'branch_id' => $branchMain->id,
             'user_id' => $instUser2->id,
             'instructor_code' => 'INST-002',
-            'name' => 'Suresh Kumar',
-            'phone' => '+91 98370 44556',
-            'email' => 'suresh.instructor@thrumble.driving-school',
-            'license_number' => 'UP-80-2016-0045892',
+            'name' => $inst2Name,
+            'phone' => CountryProfile::samplePhone(4, $seedCountry),
+            'email' => CountryProfile::demoEmail('instructor2'),
+            'license_number' => 'DL-2016-0045892',
             'license_expiry_date' => now()->addYears(2),
             'experience_years' => 6,
             'vehicle_types' => ['LMV'],
@@ -338,7 +352,7 @@ class DatabaseSeeder extends Seeder
             'hourly_rate' => 220.00,
             'monthly_salary' => 25000.00,
             'rating' => 4.80,
-            'address' => 'Khandari Crossing, Agra',
+            'address' => $loc1['full'],
         ]);
 
         $instructor3 = Instructor::create([
@@ -346,10 +360,10 @@ class DatabaseSeeder extends Seeder
             'branch_id' => $branchKamlaNagar->id,
             'user_id' => null,
             'instructor_code' => 'INST-003',
-            'name' => 'Priya Patel',
-            'phone' => '+91 98370 77889',
-            'email' => 'priya.instructor@thrumble.driving-school',
-            'license_number' => 'UP-80-2018-0089123',
+            'name' => $inst3Name,
+            'phone' => CountryProfile::samplePhone(5, $seedCountry),
+            'email' => CountryProfile::demoEmail('instructor3'),
+            'license_number' => 'DL-2018-0089123',
             'license_expiry_date' => now()->addDays(20), // Alert: Expiring soon!
             'experience_years' => 5,
             'vehicle_types' => ['LMV-A', 'MCWG'],
@@ -357,7 +371,7 @@ class DatabaseSeeder extends Seeder
             'hourly_rate' => 240.00,
             'monthly_salary' => 26000.00,
             'rating' => 4.95,
-            'address' => 'Kamla Nagar Block C, Agra',
+            'address' => $loc2['full'],
         ]);
 
         // Instructor availabilities (Mon-Sat 7:00 to 18:00)
@@ -462,10 +476,10 @@ class DatabaseSeeder extends Seeder
             'tenant_id' => $tenant->id,
             'vehicle_id' => $veh1->id,
             'document_type' => 'pollution',
-            'document_number' => 'PUC-UP80-2026-9988',
+            'document_number' => 'PUC-2026-9988',
             'issue_date' => now()->subMonths(5),
             'expiry_date' => now()->addDays(12),
-            'issuing_authority' => 'RTO Agra UP-80',
+            'issuing_authority' => $loc0['city'] . ' Transport Authority',
             'notes' => 'Emission test renewal due soon',
         ]);
 
@@ -473,10 +487,10 @@ class DatabaseSeeder extends Seeder
             'tenant_id' => $tenant->id,
             'vehicle_id' => $veh2->id,
             'document_type' => 'insurance',
-            'document_number' => 'ICICI-LOMB-987123',
+            'document_number' => 'INS-987123',
             'issue_date' => now()->subYear()->addDays(8),
             'expiry_date' => now()->addDays(8),
-            'issuing_authority' => 'ICICI Lombard General Insurance',
+            'issuing_authority' => CountryProfile::sampleCompany(0, $seedCountry),
             'notes' => 'Comprehensive policy renewal due in 8 days',
         ]);
 
@@ -490,8 +504,8 @@ class DatabaseSeeder extends Seeder
             'cost_per_liter' => 94.70,
             'total_cost' => 2841.00,
             'odometer_reading' => 24450,
-            'station_name' => 'Indian Oil Sanjay Place, Agra',
-            'receipt_number' => 'IOCL-58921',
+            'station_name' => $loc0['city'] . ' Central Fuel Station',
+            'receipt_number' => 'FUEL-58921',
         ]);
 
         // Maintenance Log
@@ -503,8 +517,8 @@ class DatabaseSeeder extends Seeder
             'service_date' => now()->subDays(20),
             'odometer_reading' => 23800,
             'cost' => 4200.00,
-            'workshop_name' => 'Agra Motors Maruti Authorized, Sikandra',
-            'invoice_number' => 'AM-SRV-2026-118',
+            'workshop_name' => CountryProfile::sampleCompany(1, $seedCountry) . ' Service Center',
+            'invoice_number' => 'SRV-2026-118',
             'next_service_due_date' => now()->addMonths(5),
             'next_service_due_km' => 28800,
             'description' => 'Engine oil replacement, oil filter, brake check, dual-pedal adjustment.',
@@ -517,10 +531,10 @@ class DatabaseSeeder extends Seeder
             'assigned_to_user_id' => $admissionExec->id,
             'course_id' => $courseCar->id,
             'lead_number' => 'LEAD-2026-001',
-            'full_name' => 'Rohan Deshmukh',
-            'phone' => '+91 98371 45678',
-            'email' => 'rohan.deshmukh@gmail.com',
-            'city' => 'Agra',
+            'full_name' => CountryProfile::samplePerson(6, $seedCountry),
+            'phone' => CountryProfile::samplePhone(6, $seedCountry),
+            'email' => 'lead1@' . $brandDomain,
+            'city' => $loc0['city'],
             'source' => 'website',
             'status' => 'interested',
             'follow_up_date' => now()->addDay(),
@@ -545,7 +559,7 @@ class DatabaseSeeder extends Seeder
             'followup_at' => now()->subDay()->setHour(14)->setMinute(15),
             'communication_channel' => 'whatsapp',
             'outcome' => 'connected',
-            'notes' => 'Transmitted official course brochure and 18% GST fee breakdown via WhatsApp. Client confirmed preferred slot is 7:00 AM to 8:00 AM.',
+            'notes' => 'Transmitted official course brochure and ' . CountryProfile::taxRate($seedCountry) . '% ' . CountryProfile::taxLabel($seedCountry) . ' fee breakdown. Client confirmed preferred slot is 7:00 AM to 8:00 AM.',
             'next_followup_date' => now()->toDateString(),
         ]);
 
@@ -556,7 +570,7 @@ class DatabaseSeeder extends Seeder
             'followup_at' => now()->setHour(11)->setMinute(0),
             'communication_channel' => 'call',
             'outcome' => 'callback_requested',
-            'notes' => 'Discussed slot allocation with trainer Rajesh. Client requested callback tomorrow morning to finalize enrollment documents.',
+            'notes' => "Discussed slot allocation with trainer {$inst1Name}. Client requested callback tomorrow morning to finalize enrollment documents.",
             'next_followup_date' => now()->addDay()->toDateString(),
         ]);
 
@@ -566,14 +580,14 @@ class DatabaseSeeder extends Seeder
             'assigned_to_user_id' => $admissionExec->id,
             'course_id' => $courseCar->id,
             'lead_number' => 'LEAD-2026-002',
-            'full_name' => 'Ananya Sharma',
-            'phone' => '+91 98372 56789',
-            'email' => 'ananya.sharma@yahoo.com',
-            'city' => 'Agra',
+            'full_name' => CountryProfile::samplePerson(7, $seedCountry),
+            'phone' => CountryProfile::samplePhone(7, $seedCountry),
+            'email' => 'lead2@' . $brandDomain,
+            'city' => $loc0['city'],
             'source' => 'walkin',
             'status' => 'contacted',
             'follow_up_date' => now()->toDateString(),
-            'notes' => 'Walked into Sanjay Place branch inquiring about automatic car package.',
+            'notes' => "Walked into {$branchMain->name} inquiring about automatic car package.",
         ]);
 
         LeadFollowup::create([
@@ -583,7 +597,7 @@ class DatabaseSeeder extends Seeder
             'followup_at' => now()->subDay()->setHour(16)->setMinute(45),
             'communication_channel' => 'in_person',
             'outcome' => 'connected',
-            'notes' => 'Walk-in visit. Showed dual-control Maruti Swift (UP-80-MJ-1001) and simulator setup. Very enthusiastic about female trainer availability.',
+            'notes' => 'Walk-in visit. Showed dual-control training vehicle and simulator setup. Very enthusiastic about trainer availability.',
             'next_followup_date' => now()->toDateString(),
         ]);
 
@@ -594,7 +608,7 @@ class DatabaseSeeder extends Seeder
             'followup_at' => now()->setHour(9)->setMinute(30),
             'communication_channel' => 'call',
             'outcome' => 'connected',
-            'notes' => 'Telephonic check-in. Confirmed Aadhaar and age proof requirements. She will visit branch today at 4 PM to complete admission.',
+            'notes' => 'Telephonic check-in. Confirmed ID and age proof requirements. Will visit branch today at 4 PM to complete admission.',
             'next_followup_date' => now()->toDateString(),
         ]);
 
@@ -604,14 +618,14 @@ class DatabaseSeeder extends Seeder
             'assigned_to_user_id' => $admissionExec->id,
             'course_id' => $courseBike->id,
             'lead_number' => 'LEAD-2026-003',
-            'full_name' => 'Vikram Joshi',
-            'phone' => '+91 98373 67890',
-            'email' => 'vikram.joshi@gmail.com',
-            'city' => 'Agra',
+            'full_name' => CountryProfile::samplePerson(8, $seedCountry),
+            'phone' => CountryProfile::samplePhone(8, $seedCountry),
+            'email' => 'lead3@' . $brandDomain,
+            'city' => $loc1['city'],
             'source' => 'justdial',
             'status' => 'new',
             'follow_up_date' => now()->addDays(2),
-            'notes' => 'Enquired via Justdial for Car + Two Wheeler combo package.',
+            'notes' => 'Enquired for Car + Two Wheeler combo package.',
         ]);
 
         LeadFollowup::create([
@@ -629,13 +643,15 @@ class DatabaseSeeder extends Seeder
         $admissionService = app(AdmissionService::class);
         $billingService = app(BillingService::class);
 
-        // Student 1: Arjun Verma (Active in training)
+        // Student 1: Active in training
+        $student1Full = CountryProfile::samplePerson(9, $seedCountry);
+        $student1Parts = explode(' ', $student1Full, 2);
         $studentUser1 = User::create([
             'tenant_id' => $tenant->id,
             'branch_id' => $branchMain->id,
-            'name' => 'Arjun Verma',
-            'email' => 'student@thrumble.driving-school',
-            'phone' => '+91 98374 22334',
+            'name' => $student1Full,
+            'email' => CountryProfile::demoEmail('student'),
+            'phone' => CountryProfile::samplePhone(9, $seedCountry),
             'password' => Hash::make('password123'),
             'role_slug' => 'student',
             'is_active' => true,
@@ -644,20 +660,20 @@ class DatabaseSeeder extends Seeder
 
         $admission1 = $admissionService->createAdmission([
             'branch_id' => $branchMain->id,
-            'first_name' => 'Arjun',
-            'last_name' => 'Verma',
-            'phone' => '+91 98374 22334',
-            'email' => 'student@thrumble.driving-school',
+            'first_name' => $student1Parts[0],
+            'last_name' => $student1Parts[1] ?? '',
+            'phone' => CountryProfile::samplePhone(9, $seedCountry),
+            'email' => CountryProfile::demoEmail('student'),
             'date_of_birth' => '1998-05-14',
             'gender' => 'male',
             'blood_group' => 'O+',
-            'address' => 'Flat 302, Taj Heights, Civil Lines',
-            'city' => 'Agra',
-            'state' => 'Uttar Pradesh',
-            'postal_code' => '282002',
-            'guardian_name' => 'Ramesh Verma',
-            'guardian_phone' => '+91 98374 99887',
-            'learner_license_number' => 'UP-80-LL-2026-004128',
+            'address' => $loc0['street'],
+            'city' => $loc0['city'],
+            'state' => $loc0['state'],
+            'postal_code' => $loc0['postal_code'],
+            'guardian_name' => CountryProfile::samplePerson(10, $seedCountry),
+            'guardian_phone' => CountryProfile::samplePhone(10, $seedCountry),
+            'learner_license_number' => 'LL-2026-004128',
             'll_issue_date' => now()->subDays(15)->toDateString(),
             'll_expiry_date' => now()->addMonths(5)->toDateString(),
             'course_id' => $courseCar->id,
@@ -666,8 +682,8 @@ class DatabaseSeeder extends Seeder
             'discount_amount' => 500.00,
             'initial_payment_amount' => 5000.00,
             'payment_mode' => 'upi',
-            'transaction_reference' => 'UPI/2026/994411',
-            'remarks' => 'Enrolled with 500 discount for festive offer.',
+            'transaction_reference' => 'TXN/2026/994411',
+            'remarks' => 'Enrolled with 500 discount for seasonal offer.',
         ]);
 
         // Link student to user account
@@ -676,52 +692,57 @@ class DatabaseSeeder extends Seeder
             'status' => 'in_training',
         ]);
 
-        // Student 2: Sneha Nair (Enrolled, fully paid, automatic car)
+        // Student 2: Enrolled, fully paid, automatic car
+        $student2Full = CountryProfile::samplePerson(11, $seedCountry);
+        $student2Parts = explode(' ', $student2Full, 2);
+        $vipTotal = round(12500.00 * (1 + CountryProfile::taxRate($seedCountry) / 100), 2);
         $admission2 = $admissionService->createAdmission([
             'branch_id' => $branchKamlaNagar->id,
-            'first_name' => 'Sneha',
-            'last_name' => 'Nair',
-            'phone' => '+91 98375 33445',
-            'email' => 'sneha.nair@gmail.com',
+            'first_name' => $student2Parts[0],
+            'last_name' => $student2Parts[1] ?? '',
+            'phone' => CountryProfile::samplePhone(11, $seedCountry),
+            'email' => 'student2@' . $brandDomain,
             'date_of_birth' => '2001-08-22',
             'gender' => 'female',
             'blood_group' => 'B+',
-            'address' => 'House 14, Block D, Kamla Nagar',
-            'city' => 'Agra',
-            'state' => 'Uttar Pradesh',
-            'postal_code' => '282005',
-            'guardian_name' => 'K. Gopal Nair',
-            'guardian_phone' => '+91 98375 88776',
-            'learner_license_number' => 'UP-80-LL-2026-007788',
+            'address' => $loc1['street'],
+            'city' => $loc1['city'],
+            'state' => $loc1['state'],
+            'postal_code' => $loc1['postal_code'],
+            'guardian_name' => CountryProfile::samplePerson(12, $seedCountry),
+            'guardian_phone' => CountryProfile::samplePhone(12, $seedCountry),
+            'learner_license_number' => 'LL-2026-007788',
             'll_issue_date' => now()->subDays(10)->toDateString(),
             'll_expiry_date' => now()->addMonths(5)->toDateString(),
             'course_id' => $courseCar->id,
             'course_package_id' => $pkgCarVIP->id,
             'instructor_id' => $instructor3->id,
             'discount_amount' => 0.00,
-            'initial_payment_amount' => 14750.00, // fully paid (12500 + 18% GST = 14750)
+            'initial_payment_amount' => $vipTotal,
             'payment_mode' => 'card',
-            'transaction_reference' => 'POS-HDFC-991122',
+            'transaction_reference' => 'POS-CARD-991122',
             'remarks' => 'VIP Doorstep Package fully paid.',
         ]);
 
         $admission2->student->update(['status' => 'in_training']);
 
-        // Student 3: Rahul Hegde (Learner License Expiring in 10 days - for alert testing!)
+        // Student 3: Learner License Expiring in 10 days - for alert testing!
+        $student3Full = CountryProfile::samplePerson(13, $seedCountry);
+        $student3Parts = explode(' ', $student3Full, 2);
         $admission3 = $admissionService->createAdmission([
             'branch_id' => $branchMain->id,
-            'first_name' => 'Rahul',
-            'last_name' => 'Hegde',
-            'phone' => '+91 98376 44556',
-            'email' => 'rahul.hegde@techcorp.in',
+            'first_name' => $student3Parts[0],
+            'last_name' => $student3Parts[1] ?? '',
+            'phone' => CountryProfile::samplePhone(13, $seedCountry),
+            'email' => 'student3@' . $brandDomain,
             'date_of_birth' => '1995-12-03',
             'gender' => 'male',
             'blood_group' => 'A+',
-            'address' => '12B, Khandari Enclave, MG Road',
-            'city' => 'Agra',
-            'state' => 'Uttar Pradesh',
-            'postal_code' => '282002',
-            'learner_license_number' => 'UP-80-LL-2025-009845',
+            'address' => $loc2['street'],
+            'city' => $loc2['city'],
+            'state' => $loc2['state'],
+            'postal_code' => $loc2['postal_code'],
+            'learner_license_number' => 'LL-2025-009845',
             'll_issue_date' => now()->subMonths(5)->subDays(20)->toDateString(),
             'll_expiry_date' => now()->addDays(10)->toDateString(), // ALERT: Expiring in 10 days!
             'course_id' => $courseCar->id,
@@ -734,23 +755,17 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // Additional students for full academy roster
-        $extraStudents = [
-            ['first' => 'Priyanka', 'last' => 'Sen', 'phone' => '+91 98377 11223', 'email' => 'priyanka.sen@gmail.com', 'branch' => $branchMain->id, 'gender' => 'female'],
-            ['first' => 'Karthik', 'last' => 'Rao', 'phone' => '+91 98377 22334', 'email' => 'karthik.rao@gmail.com', 'branch' => $branchKamlaNagar->id, 'gender' => 'male'],
-            ['first' => 'Divya', 'last' => 'Deshmukh', 'phone' => '+91 98377 33445', 'email' => 'divya.deshmukh@gmail.com', 'branch' => $branchMain->id, 'gender' => 'female'],
-            ['first' => 'Mohammed', 'last' => 'Zaid', 'phone' => '+91 98377 44556', 'email' => 'zaid.mohammed@gmail.com', 'branch' => $branchKamlaNagar->id, 'gender' => 'male'],
-            ['first' => 'Ananya', 'last' => 'Iyer', 'phone' => '+91 98377 55667', 'email' => 'ananya.iyer@gmail.com', 'branch' => $branchMain->id, 'gender' => 'female'],
-        ];
-
-        foreach ($extraStudents as $es) {
+        for ($i = 0; $i < 5; $i++) {
+            $extraFull = CountryProfile::samplePerson(14 + $i, $seedCountry);
+            $extraParts = explode(' ', $extraFull, 2);
             $admissionService->createAdmission([
                 'tenant_id' => $tenant->id,
-                'branch_id' => $es['branch'],
-                'first_name' => $es['first'],
-                'last_name' => $es['last'],
-                'phone' => $es['phone'],
-                'email' => $es['email'],
-                'gender' => $es['gender'],
+                'branch_id' => $i % 2 === 0 ? $branchMain->id : $branchKamlaNagar->id,
+                'first_name' => $extraParts[0],
+                'last_name' => $extraParts[1] ?? '',
+                'phone' => CountryProfile::samplePhone(14 + $i, $seedCountry),
+                'email' => 'student' . (4 + $i) . '@' . $brandDomain,
+                'gender' => $i % 2 === 0 ? 'female' : 'male',
                 'course_id' => $courseCar->id,
                 'course_package_id' => $pkgCarStandard->id,
                 'total_amount' => 8500.00,
@@ -906,7 +921,7 @@ class DatabaseSeeder extends Seeder
         }
 
         // 14.5 FORM 5 CERTIFICATE
-        $certCode = 'FORM5-2026-THRUMBLE-0001';
+        $certCode = 'CERT-2026-DS-0001';
         Certificate::create([
             'tenant_id' => $tenant->id,
             'branch_id' => $branchMain->id,
@@ -922,7 +937,7 @@ class DatabaseSeeder extends Seeder
             'theory_hours_completed' => 5.0,
             'final_grade' => 92.50,
             'status' => 'issued',
-            'remarks' => 'Completed all Central Motor Vehicles Rule 31 practical driving maneuvers and RTO road sign competencies.',
+            'remarks' => 'Completed all practical driving maneuvers and road sign competencies.',
         ]);
 
         // 15. EXPENSES
@@ -932,13 +947,13 @@ class DatabaseSeeder extends Seeder
             'vehicle_id' => $veh1->id,
             'created_by_user_id' => $owner->id,
             'expense_category' => 'fuel',
-            'title' => 'Petrol refill for Swift (UP-80-MJ-1001)',
+            'title' => "Fuel refill for {$veh1->model} ({$veh1->registration_number})",
             'expense_date' => now()->subDays(2)->toDateString(),
             'amount' => 2841.00,
             'payment_mode' => 'upi',
-            'reference_number' => 'IOCL-58921',
-            'paid_to' => 'Indian Oil Corporation, Agra',
-            'notes' => '30 Liters @ ₹94.70/L',
+            'reference_number' => 'FUEL-58921',
+            'paid_to' => $loc0['city'] . ' Central Fuel Station',
+            'notes' => '30 Liters @ ' . CountryProfile::currencySymbol($seedCountry) . '94.70/L',
         ]);
 
         Expense::create([
@@ -947,12 +962,12 @@ class DatabaseSeeder extends Seeder
             'vehicle_id' => $veh1->id,
             'created_by_user_id' => $owner->id,
             'expense_category' => 'maintenance',
-            'title' => 'Scheduled Periodic Servicing for UP-80-MJ-1001',
+            'title' => "Scheduled Periodic Servicing for {$veh1->registration_number}",
             'expense_date' => now()->subDays(20)->toDateString(),
             'amount' => 4200.00,
             'payment_mode' => 'bank_transfer',
-            'reference_number' => 'AM-SRV-2026-118',
-            'paid_to' => 'Agra Motors Maruti Service',
+            'reference_number' => 'SRV-2026-118',
+            'paid_to' => CountryProfile::sampleCompany(1, $seedCountry) . ' Service Center',
         ]);
 
         Expense::create([
@@ -960,12 +975,12 @@ class DatabaseSeeder extends Seeder
             'branch_id' => $branchMain->id,
             'created_by_user_id' => $owner->id,
             'expense_category' => 'electricity',
-            'title' => 'Sanjay Place Branch Office Torrent Power Electricity Bill',
+            'title' => "{$branchMain->name} Office Electricity Bill",
             'expense_date' => now()->subDays(10)->toDateString(),
             'amount' => 3850.00,
             'payment_mode' => 'upi',
-            'reference_number' => 'TPAGRA-991283',
-            'paid_to' => 'Torrent Power Agra',
+            'reference_number' => 'UTIL-991283',
+            'paid_to' => $loc0['city'] . ' Power Utility',
         ]);
 
         // 17. CALENDAR SCHEDULE FILLER

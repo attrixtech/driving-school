@@ -7,7 +7,7 @@
     <div class="flex items-center justify-between pb-3 border-b border-slate-200">
         <div>
             <h1 class="text-base font-bold text-slate-900 tracking-tight">Company & Multi-Branch Settings</h1>
-            <p class="text-xs text-slate-500">Configure driving school business identity, GST registration, and branch network.</p>
+            <p class="text-xs text-slate-500">Configure driving school business identity, {{ \App\Support\CountryProfile::taxLabel() }} registration, and branch network.</p>
         </div>
         <button @click="newBranchModal = true" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-semibold shadow-xs">
             + Add New Branch
@@ -35,7 +35,7 @@
 
             <div class="grid grid-cols-3 gap-3">
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">GSTIN Number</label>
+                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">{{ \App\Support\CountryProfile::taxIdLabel() }}</label>
                     <input type="text" name="gstin" value="{{ $company?->gstin }}" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs font-mono">
                 </div>
                 <div>
@@ -62,7 +62,7 @@
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="block text-[11px] font-semibold text-slate-700 mb-1">State *</label>
-                    <input type="text" name="state" value="{{ $company?->state ?? 'Uttar Pradesh' }}" required class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
+                    <input type="text" name="state" value="{{ $company?->state ?? \App\Support\CountryProfile::state() }}" required class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
                 </div>
                 <div>
                     <label class="block text-[11px] font-semibold text-slate-700 mb-1">Postal Code *</label>
@@ -127,11 +127,11 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-700 mb-1">Phone</label>
-                        <input type="text" name="phone" placeholder="+91 562 400 0000" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
+                        <input type="text" name="phone" placeholder="{{ \App\Support\CountryProfile::phone() }}" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-700 mb-1">Email</label>
-                        <input type="email" name="email" placeholder="branch@thrumble.driving-school" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
+                        <input type="email" name="email" placeholder="branch@{{ config('branding.domain') }}" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
                     </div>
                 </div>
 
@@ -143,15 +143,15 @@
                 <div class="grid grid-cols-3 gap-2">
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-700 mb-1">City *</label>
-                        <input type="text" name="city" value="Agra" required class="w-full form-input border border-slate-300 rounded px-2 py-1 text-xs">
+                        <input type="text" name="city" value="{{ \App\Support\CountryProfile::city() }}" required class="w-full form-input border border-slate-300 rounded px-2 py-1 text-xs">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-700 mb-1">State *</label>
-                        <input type="text" name="state" value="Uttar Pradesh" required class="w-full form-input border border-slate-300 rounded px-2 py-1 text-xs">
+                        <input type="text" name="state" value="{{ \App\Support\CountryProfile::state() }}" required class="w-full form-input border border-slate-300 rounded px-2 py-1 text-xs">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-700 mb-1">Postal Code</label>
-                        <input type="text" name="postal_code" placeholder="282005" class="w-full form-input border border-slate-300 rounded px-2 py-1 text-xs">
+                        <input type="text" name="postal_code" placeholder="{{ \App\Support\CountryProfile::postalCode() }}" class="w-full form-input border border-slate-300 rounded px-2 py-1 text-xs">
                     </div>
                 </div>
 

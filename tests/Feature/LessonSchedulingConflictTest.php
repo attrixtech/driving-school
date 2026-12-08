@@ -9,6 +9,7 @@ use App\Models\Student;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Services\LessonSchedulerService;
+use App\Support\CountryProfile;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
@@ -26,7 +27,7 @@ class LessonSchedulingConflictTest extends TestCase
 
     public function test_scheduling_service_detects_instructor_double_booking(): void
     {
-        $owner = User::where('email', 'owner@thrumble.driving-school')->first();
+        $owner = User::where('email', CountryProfile::demoEmail('owner'))->first();
         $this->actingAs($owner);
 
         $branch = Branch::first();
@@ -69,7 +70,7 @@ class LessonSchedulingConflictTest extends TestCase
 
     public function test_scheduling_service_detects_vehicle_double_booking(): void
     {
-        $owner = User::where('email', 'owner@thrumble.driving-school')->first();
+        $owner = User::where('email', CountryProfile::demoEmail('owner'))->first();
         $this->actingAs($owner);
 
         $branch = Branch::first();

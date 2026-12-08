@@ -71,11 +71,13 @@ class ReportController extends Controller
         ];
 
         $callback = function () use ($invoices) {
+            $currency = \App\Support\CountryProfile::currencyCode();
+            $taxLabel = \App\Support\CountryProfile::taxLabel();
             $file = fopen('php://output', 'w');
             fputcsv($file, [
                 'Invoice Number', 'Date', 'Student Name', 'Branch', 
-                'Subtotal (INR)', 'CGST (9%)', 'SGST (9%)', 'Total (INR)', 
-                'Paid (INR)', 'Due (INR)', 'Payment Status'
+                "Subtotal ({$currency})", "{$taxLabel} Part 1", "{$taxLabel} Part 2", "Total ({$currency})", 
+                "Paid ({$currency})", "Due ({$currency})", 'Payment Status'
             ]);
 
             foreach ($invoices as $inv) {

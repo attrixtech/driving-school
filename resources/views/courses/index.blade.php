@@ -27,7 +27,7 @@
                             </span>
                             <span class="font-mono text-[10px] text-slate-400">{{ $course->code }}</span>
                         </div>
-                        <span class="text-sm font-bold text-slate-900">₹{{ number_format($course->default_fee, 2) }}</span>
+                        <span class="text-sm font-bold text-slate-900">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($course->default_fee, 2) }}</span>
                     </div>
 
                     <h2 class="text-sm font-bold text-slate-900 mt-2">{{ $course->name }}</h2>
@@ -65,7 +65,7 @@
                                         {{ $pkg->practical_sessions_count }} Practical + {{ $pkg->theory_sessions_count }} Theory
                                     </div>
                                 </div>
-                                <span class="font-bold text-slate-900">₹{{ number_format($pkg->package_fee, 2) }}</span>
+                                <span class="font-bold text-slate-900">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($pkg->package_fee, 2) }}</span>
                             </div>
                         @empty
                             <div class="text-[10px] text-slate-400 italic">No packages attached yet. Standard default fee applies.</div>
@@ -117,7 +117,7 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Default Base Fee (₹) *</label>
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Default Base Fee ({{ \App\Support\CountryProfile::currencySymbol() }}) *</label>
                         <input type="number" step="0.01" name="default_fee" required placeholder="7500.00" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
                     </div>
                 </div>
@@ -167,7 +167,7 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Package Fee (₹) *</label>
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Package Fee ({{ \App\Support\CountryProfile::currencySymbol() }}) *</label>
                         <input type="number" step="0.01" name="package_fee" required placeholder="9500.00" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
                     </div>
                     <div>

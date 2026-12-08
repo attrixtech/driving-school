@@ -39,8 +39,8 @@ class AdmissionService
                     'gender' => $data['gender'] ?? 'male',
                     'blood_group' => $data['blood_group'] ?? null,
                     'address' => $data['address'] ?? null,
-                    'city' => $data['city'] ?? 'Agra',
-                    'state' => $data['state'] ?? 'Uttar Pradesh',
+                    'city' => $data['city'] ?? \App\Support\CountryProfile::city(),
+                    'state' => $data['state'] ?? \App\Support\CountryProfile::state(),
                     'postal_code' => $data['postal_code'] ?? null,
                     'guardian_name' => $data['guardian_name'] ?? null,
                     'guardian_phone' => $data['guardian_phone'] ?? null,
@@ -59,7 +59,7 @@ class AdmissionService
             $baseFee = $package ? $package->package_fee : $course->default_fee;
             $discount = floatval($data['discount_amount'] ?? 0);
             $subtotal = max(0, $baseFee - $discount);
-            $taxRate = 18.0; // 18% GST
+            $taxRate = \App\Support\CountryProfile::taxRate();
             $taxAmount = round(($subtotal * $taxRate) / 100, 2);
             $totalAmount = $subtotal + $taxAmount;
 

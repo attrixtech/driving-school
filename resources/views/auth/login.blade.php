@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sign In | thrumble.driving-school</title>
+    <title>Sign In | {{ config('branding.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="h-full flex items-center justify-center p-4 antialiased text-slate-800">
@@ -11,11 +11,15 @@
         
         <!-- Brand & Title -->
         <div class="text-center space-y-1">
-            <div class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-blue-600 text-white font-bold text-base shadow-sm">
-                TD
-            </div>
-            <h1 class="text-lg font-bold text-slate-900 tracking-tight">thrumble.driving-school</h1>
-            <p class="text-xs text-slate-500">Driving School Management & Multi-Branch Operations Platform &bull; Agra, UP</p>
+            @if(config('branding.logo'))
+                <img src="{{ asset(config('branding.logo')) }}" alt="{{ config('branding.name') }}" class="h-10 w-10 object-contain rounded-lg mx-auto">
+            @else
+                <div class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-blue-600 text-white font-bold text-base shadow-sm">
+                    {{ strtoupper(substr(config('branding.name'), 0, 2)) }}
+                </div>
+            @endif
+            <h1 class="text-lg font-bold text-slate-900 tracking-tight">{{ config('branding.name') }}</h1>
+            <p class="text-xs text-slate-500">{{ config('branding.tagline') }}</p>
         </div>
 
         @if(session('success'))
@@ -36,7 +40,7 @@
                 @csrf
                 <div>
                     <label class="block text-[11px] font-semibold text-slate-700 mb-1">Email Address *</label>
-                    <input type="email" name="email" value="{{ old('email', 'owner@thrumble.driving-school') }}" required autofocus class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
+                    <input type="email" name="email" value="{{ old('email', \App\Support\CountryProfile::demoEmail('owner')) }}" required autofocus class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
                 </div>
 
                 <div>
@@ -68,7 +72,7 @@
                 <div class="grid grid-cols-2 gap-2 text-xs">
                     <form method="POST" action="{{ route('auth.quick-login') }}">
                         @csrf
-                        <input type="hidden" name="email" value="owner@thrumble.driving-school">
+                        <input type="hidden" name="email" value="{{ \App\Support\CountryProfile::demoEmail('owner') }}">
                         <button type="submit" class="w-full text-left p-2 rounded border border-blue-200 bg-blue-50/50 hover:bg-blue-100/70 transition-colors">
                             <div class="font-bold text-blue-900 text-[11px]">Business Owner</div>
                             <div class="text-[9px] text-blue-700">Full ERP Access</div>
@@ -77,16 +81,16 @@
 
                     <form method="POST" action="{{ route('auth.quick-login') }}">
                         @csrf
-                        <input type="hidden" name="email" value="manager@thrumble.driving-school">
+                        <input type="hidden" name="email" value="{{ \App\Support\CountryProfile::demoEmail('manager') }}">
                         <button type="submit" class="w-full text-left p-2 rounded border border-purple-200 bg-purple-50/50 hover:bg-purple-100/70 transition-colors">
                             <div class="font-bold text-purple-900 text-[11px]">Branch Manager</div>
-                            <div class="text-[9px] text-purple-700">Kamla Nagar Branch</div>
+                            <div class="text-[9px] text-purple-700">Branch Operations</div>
                         </button>
                     </form>
 
                     <form method="POST" action="{{ route('auth.quick-login') }}">
                         @csrf
-                        <input type="hidden" name="email" value="rajesh.instructor@thrumble.driving-school">
+                        <input type="hidden" name="email" value="{{ \App\Support\CountryProfile::demoEmail('instructor') }}">
                         <button type="submit" class="w-full text-left p-2 rounded border border-amber-200 bg-amber-50/50 hover:bg-amber-100/70 transition-colors">
                             <div class="font-bold text-amber-900 text-[11px]">Driving Instructor</div>
                             <div class="text-[9px] text-amber-700">Attendance & Ratings</div>
@@ -95,9 +99,9 @@
 
                     <form method="POST" action="{{ route('auth.quick-login') }}">
                         @csrf
-                        <input type="hidden" name="email" value="student@thrumble.driving-school">
+                        <input type="hidden" name="email" value="{{ \App\Support\CountryProfile::demoEmail('student') }}">
                         <button type="submit" class="w-full text-left p-2 rounded border border-emerald-200 bg-emerald-50/50 hover:bg-emerald-100/70 transition-colors">
-                            <div class="font-bold text-emerald-900 text-[11px]">Student (Arjun)</div>
+                            <div class="font-bold text-emerald-900 text-[11px]">Demo Student</div>
                             <div class="text-[9px] text-emerald-700">Training Progress</div>
                         </button>
                     </form>
@@ -110,11 +114,27 @@
             Looking for public course registration? <a href="{{ route('public.portal') }}" class="text-blue-600 font-semibold hover:underline">Visit Public Website</a>
         </div>
 
+        @if(config('branding.footer.show_credits') && (config('branding.footer.credit_text') || config('branding.footer.secondary_credit_text')))
         <div class="text-center text-[10px] text-slate-400 pt-1">
-            Developed by <a href="https://www.attrixtech.com" target="_blank" rel="noopener noreferrer" class="text-slate-600 font-semibold hover:underline">Attrix Technologies</a>
-            &bull;
-            Marketing by <a href="https://www.infusionn.in" target="_blank" rel="noopener noreferrer" class="text-slate-600 font-semibold hover:underline">Infusionn</a>
+            @if(config('branding.footer.credit_text'))
+                @if(config('branding.footer.credit_url'))
+                    <a href="{{ config('branding.footer.credit_url') }}" target="_blank" rel="noopener noreferrer" class="text-slate-600 font-semibold hover:underline">{{ config('branding.footer.credit_text') }}</a>
+                @else
+                    <span class="text-slate-600 font-semibold">{{ config('branding.footer.credit_text') }}</span>
+                @endif
+            @endif
+            @if(config('branding.footer.credit_text') && config('branding.footer.secondary_credit_text'))
+                &bull;
+            @endif
+            @if(config('branding.footer.secondary_credit_text'))
+                @if(config('branding.footer.secondary_credit_url'))
+                    <a href="{{ config('branding.footer.secondary_credit_url') }}" target="_blank" rel="noopener noreferrer" class="text-slate-600 font-semibold hover:underline">{{ config('branding.footer.secondary_credit_text') }}</a>
+                @else
+                    <span class="text-slate-600 font-semibold">{{ config('branding.footer.secondary_credit_text') }}</span>
+                @endif
+            @endif
         </div>
+        @endif
 
     </div>
 </body>

@@ -9,6 +9,7 @@ use App\Models\Student;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\AdmissionService;
+use App\Support\CountryProfile;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -27,7 +28,7 @@ class StudentPortalTest extends TestCase
         parent::setUp();
         $this->seed(DatabaseSeeder::class);
 
-        $this->owner = User::where('email', 'owner@thrumble.driving-school')->first();
+        $this->owner = User::where('email', CountryProfile::demoEmail('owner'))->first();
         $this->student1 = Student::first();
         $this->student2 = Student::skip(1)->first();
     }

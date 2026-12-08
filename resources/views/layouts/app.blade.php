@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title ?? 'Dashboard' }} | thrumble.driving-school</title>
+    <title>{{ $title ?? 'Dashboard' }} | {{ config('branding.name') }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,13 +23,17 @@
             <!-- School Brand / Logo -->
             <div class="flex items-center justify-between h-12 px-3 border-b border-slate-200 bg-white">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-2">
-                    <div class="flex items-center justify-center w-7 h-7 rounded bg-blue-600 text-white font-bold text-xs shadow-sm">
-                        TD
-                    </div>
+                    @if(config('branding.logo'))
+                        <img src="{{ asset(config('branding.logo')) }}" alt="{{ config('branding.name') }}" class="h-7 w-7 object-contain rounded">
+                    @else
+                        <div class="flex items-center justify-center w-7 h-7 rounded bg-blue-600 text-white font-bold text-xs shadow-sm">
+                            {{ strtoupper(substr(config('branding.name'), 0, 2)) }}
+                        </div>
+                    @endif
                     <div class="flex flex-col leading-tight">
-                        <span class="text-xs font-bold text-slate-900 tracking-tight">thrumble.driving-school</span>
+                        <span class="text-xs font-bold text-slate-900 tracking-tight">{{ config('branding.name') }}</span>
                         <span class="text-[10px] text-blue-600 font-medium truncate max-w-[140px]">
-                            {{ session('active_tenant_name', 'thrumble.driving-school') }}
+                            {{ session('active_tenant_name', config('branding.name')) }}
                         </span>
                     </div>
                 </a>
@@ -179,7 +183,7 @@
                         @can('billing.view')
                         <a href="{{ route('billing.invoices') }}" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md transition-colors {{ request()->routeIs('billing.invoices*') ? 'bg-blue-50 text-blue-700 font-semibold' : 'hover:bg-slate-100 text-slate-700' }}">
                             <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2zM10 8.5a.5.5 0 11-1 0 .5.5 0 011 0zm5 5a.5.5 0 11-1 0 .5.5 0 011 0z"></path></svg>
-                            <span>GST Invoices</span>
+                            <span>{{ \App\Support\CountryProfile::taxLabel() }} Invoices</span>
                         </a>
                         <a href="{{ route('billing.payments') }}" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md transition-colors {{ request()->routeIs('billing.payments*') ? 'bg-blue-50 text-blue-700 font-semibold' : 'hover:bg-slate-100 text-slate-700' }}">
                             <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
@@ -404,7 +408,7 @@
                             
                             <form method="POST" action="{{ route('auth.quick-login') }}">
                                 @csrf
-                                <input type="hidden" name="email" value="owner@thrumble.driving-school">
+                                <input type="hidden" name="email" value="{{ \App\Support\CountryProfile::demoEmail('owner') }}">
                                 <button type="submit" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-700 flex items-center justify-between">
                                     <span>Business Owner</span>
                                     <span class="text-[10px] text-slate-400">Full ERP</span>
@@ -412,7 +416,7 @@
                             </form>
                             <form method="POST" action="{{ route('auth.quick-login') }}">
                                 @csrf
-                                <input type="hidden" name="email" value="manager@thrumble.driving-school">
+                                <input type="hidden" name="email" value="{{ \App\Support\CountryProfile::demoEmail('manager') }}">
                                 <button type="submit" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-700 flex items-center justify-between">
                                     <span>Branch Manager</span>
                                     <span class="text-[10px] text-slate-400">Branch Ops</span>
@@ -420,23 +424,23 @@
                             </form>
                             <form method="POST" action="{{ route('auth.quick-login') }}">
                                 @csrf
-                                <input type="hidden" name="email" value="rajesh.instructor@thrumble.driving-school">
+                                <input type="hidden" name="email" value="{{ \App\Support\CountryProfile::demoEmail('instructor') }}">
                                 <button type="submit" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-700 flex items-center justify-between">
-                                    <span>Instructor (Rajesh)</span>
+                                    <span>Driving Instructor</span>
                                     <span class="text-[10px] text-slate-400">Roster & Attendance</span>
                                 </button>
                             </form>
                             <form method="POST" action="{{ route('auth.quick-login') }}">
                                 @csrf
-                                <input type="hidden" name="email" value="student@thrumble.driving-school">
+                                <input type="hidden" name="email" value="{{ \App\Support\CountryProfile::demoEmail('student') }}">
                                 <button type="submit" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-700 flex items-center justify-between">
-                                    <span>Student (Arjun)</span>
+                                    <span>Demo Student</span>
                                     <span class="text-[10px] text-slate-400">Student Portal</span>
                                 </button>
                             </form>
                             <form method="POST" action="{{ route('auth.quick-login') }}">
                                 @csrf
-                                <input type="hidden" name="email" value="superadmin@thrumble.driving-school">
+                                <input type="hidden" name="email" value="{{ \App\Support\CountryProfile::demoEmail('superadmin') }}">
                                 <button type="submit" class="w-full text-left px-3 py-1.5 hover:bg-slate-50 text-slate-700 flex items-center justify-between">
                                     <span>Platform Super Admin</span>
                                     <span class="text-[10px] text-slate-400">SaaS Admin</span>
@@ -492,13 +496,34 @@
             <!-- FOOTER & CREDITS -->
             <footer class="flex flex-col sm:flex-row items-center justify-between gap-1 px-4 py-2 bg-white border-t border-slate-200 text-[11px] text-slate-500 flex-shrink-0">
                 <div>
-                    &copy; {{ date('Y') }} <span class="font-semibold text-slate-700">thrumble.driving-school</span> &bull; Agra, Uttar Pradesh
+                    {{ config('branding.footer.copyright') ?: ('© ' . date('Y') . ' ' . config('branding.name')) }}
+                    &bull; {{ \App\Support\CountryProfile::city() }}, {{ \App\Support\CountryProfile::state() }}
                 </div>
+                @if(config('branding.footer.show_credits') && (config('branding.footer.credit_text') || config('branding.footer.secondary_credit_text')))
                 <div class="flex items-center gap-3">
-                    <span>Developed by <a href="https://www.attrixtech.com" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-600 hover:underline">Attrix Technologies</a></span>
-                    <span class="text-slate-300">|</span>
-                    <span>Marketing by <a href="https://www.infusionn.in" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-600 hover:underline">Infusionn</a></span>
+                    @if(config('branding.footer.credit_text'))
+                        <span>
+                            @if(config('branding.footer.credit_url'))
+                                <a href="{{ config('branding.footer.credit_url') }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-600 hover:underline">{{ config('branding.footer.credit_text') }}</a>
+                            @else
+                                <span class="font-semibold text-slate-700">{{ config('branding.footer.credit_text') }}</span>
+                            @endif
+                        </span>
+                    @endif
+                    @if(config('branding.footer.credit_text') && config('branding.footer.secondary_credit_text'))
+                        <span class="text-slate-300">|</span>
+                    @endif
+                    @if(config('branding.footer.secondary_credit_text'))
+                        <span>
+                            @if(config('branding.footer.secondary_credit_url'))
+                                <a href="{{ config('branding.footer.secondary_credit_url') }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-600 hover:underline">{{ config('branding.footer.secondary_credit_text') }}</a>
+                            @else
+                                <span class="font-semibold text-slate-700">{{ config('branding.footer.secondary_credit_text') }}</span>
+                            @endif
+                        </span>
+                    @endif
                 </div>
+                @endif
             </footer>
 
         </div>

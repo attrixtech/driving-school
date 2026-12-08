@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'thrumble.driving-school'),
+    'name' => env('APP_NAME', 'Driving School Suite'),
 
     /*
     |--------------------------------------------------------------------------

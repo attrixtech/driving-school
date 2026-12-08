@@ -94,10 +94,17 @@
         </button>
     </div>
 
+    @php
+        $curr = $admission->tenant?->company?->currency_symbol ?? \App\Support\CountryProfile::currencySymbol();
+        $taxLabel = \App\Support\CountryProfile::taxLabel();
+        $taxIdLabel = \App\Support\CountryProfile::taxIdLabel();
+        $taxRate = \App\Support\CountryProfile::taxRate();
+    @endphp
+
     <div class="header">
-        <h1>{{ $admission->tenant?->company?->trade_name ?? 'thrumble.driving-school' }}</h1>
-        <p>{{ $admission->branch?->address }}, {{ $admission->branch?->city }} - {{ $admission->branch?->postal_code }}</p>
-        <p>Phone: {{ $admission->branch?->phone }} | Email: {{ $admission->branch?->email }} | GSTIN: {{ $admission->tenant?->company?->gstin ?? 'N/A' }}</p>
+        <h1>{{ $admission->tenant?->company?->trade_name ?? config('branding.name') }}</h1>
+        <p>{{ $admission->branch?->address ?? \App\Support\CountryProfile::street() }}, {{ $admission->branch?->city ?? \App\Support\CountryProfile::city() }} - {{ $admission->branch?->postal_code ?? \App\Support\CountryProfile::postalCode() }}</p>
+        <p>Phone: {{ $admission->branch?->phone ?? \App\Support\CountryProfile::phone() }} | Email: {{ $admission->branch?->email ?? \App\Support\CountryProfile::brandEmail() }} | {{ $taxIdLabel }}: {{ $admission->tenant?->company?->gstin ?? (\App\Support\CountryProfile::taxId() ?: 'N/A') }}</p>
         <span class="badge">OFFICIAL STUDENT ADMISSION VOUCHER</span>
     </div>
 
@@ -164,27 +171,27 @@
     <table class="bordered">
         <tr>
             <td style="width: 70%;">Base Course / Training Package Fee</td>
-            <td style="text-align: right; width: 30%;">₹{{ number_format($admission->course_fee, 2) }}</td>
+            <td style="text-align: right; width: 30%;">{{ $curr }}{{ number_format($admission->course_fee, 2) }}</td>
         </tr>
         <tr>
             <td>Less: Special Concession / Discount</td>
-            <td style="text-align: right; color: green;">- ₹{{ number_format($admission->discount_amount, 2) }}</td>
+            <td style="text-align: right; color: green;">- {{ $curr }}{{ number_format($admission->discount_amount, 2) }}</td>
         </tr>
         <tr>
-            <td>Add: Applicable GST (18%)</td>
-            <td style="text-align: right;">₹{{ number_format($admission->tax_amount, 2) }}</td>
+            <td>Add: Applicable {{ $taxLabel }} ({{ $taxRate }}%)</td>
+            <td style="text-align: right;">{{ $curr }}{{ number_format($admission->tax_amount, 2) }}</td>
         </tr>
         <tr style="font-weight: bold; background: #f8fafc;">
             <td>Total Invoice Amount</td>
-            <td style="text-align: right;">₹{{ number_format($admission->total_amount, 2) }}</td>
+            <td style="text-align: right;">{{ $curr }}{{ number_format($admission->total_amount, 2) }}</td>
         </tr>
         <tr style="font-weight: bold; color: green;">
             <td>Amount Received at Admission</td>
-            <td style="text-align: right;">₹{{ number_format($admission->paid_amount, 2) }}</td>
+            <td style="text-align: right;">{{ $curr }}{{ number_format($admission->paid_amount, 2) }}</td>
         </tr>
         <tr style="font-weight: bold; color: {{ $admission->balance_amount > 0 ? '#b91c1c' : '#15803d' }};">
             <td>Balance Payable</td>
-            <td style="text-align: right;">₹{{ number_format($admission->balance_amount, 2) }}</td>
+            <td style="text-align: right;">{{ $curr }}{{ number_format($admission->balance_amount, 2) }}</td>
         </tr>
     </table>
 
@@ -202,10 +209,16 @@
             Student Signature
         </div>
         <div class="sig-box">
-            For {{ $admission->tenant?->company?->trade_name ?? 'thrumble.driving-school' }}<br>
+            For {{ $admission->tenant?->company?->trade_name ?? config('branding.name') }}<br>
             Authorized Signatory
         </div>
     </div>
+
+    @if(config('branding.powered_by'))
+    <div style="margin-top: 24px; text-align: center; font-size: 8pt; color: #94a3b8;">
+        {{ config('branding.powered_by') }}
+    </div>
+    @endif
 
 </body>
 </html>

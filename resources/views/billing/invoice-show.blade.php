@@ -101,14 +101,21 @@
         </button>
     </div>
 
+    @php
+        $curr = $invoice->tenant?->company?->currency_symbol ?? \App\Support\CountryProfile::currencySymbol();
+        $taxLabel = \App\Support\CountryProfile::taxLabel();
+        $taxIdLabel = \App\Support\CountryProfile::taxIdLabel();
+        $taxRate = (float) ($invoice->tax_rate ?? \App\Support\CountryProfile::taxRate());
+    @endphp
+
     <div class="invoice-header">
         <div>
-            <div class="company-name">{{ $invoice->tenant?->company?->legal_name ?? 'thrumble.driving-school Pvt Ltd' }}</div>
+            <div class="company-name">{{ $invoice->tenant?->company?->legal_name ?? config('branding.name') }}</div>
             <div style="font-size: 9pt; color: #475569; margin-top: 2px;">
-                Trade Name: <strong>{{ $invoice->tenant?->company?->trade_name }}</strong><br>
-                {{ $invoice->branch?->address }}, {{ $invoice->branch?->city }} - {{ $invoice->branch?->postal_code }}<br>
-                Phone: {{ $invoice->branch?->phone }} | Email: {{ $invoice->branch?->email }}<br>
-                <strong>GSTIN:</strong> {{ $invoice->tenant?->company?->gstin ?? '09AABCT1234F1Z8' }} | State Code: 09 (Uttar Pradesh)
+                Trade Name: <strong>{{ $invoice->tenant?->company?->trade_name ?? config('branding.name') }}</strong><br>
+                {{ $invoice->branch?->address ?? \App\Support\CountryProfile::street() }}, {{ $invoice->branch?->city ?? \App\Support\CountryProfile::city() }} - {{ $invoice->branch?->postal_code ?? \App\Support\CountryProfile::postalCode() }}<br>
+                Phone: {{ $invoice->branch?->phone ?? \App\Support\CountryProfile::phone() }} | Email: {{ $invoice->branch?->email ?? \App\Support\CountryProfile::brandEmail('billing') }}<br>
+                <strong>{{ $taxIdLabel }}:</strong> {{ $invoice->tenant?->company?->gstin ?? (\App\Support\CountryProfile::taxId() ?: 'N/A') }} | {{ $invoice->branch?->state ?? \App\Support\CountryProfile::state() }}
             </div>
         </div>
         <div class="inv-title">
@@ -143,9 +150,9 @@
             <tr>
                 <th style="width: 5%;">#</th>
                 <th style="width: 50%;">Description of Service</th>
-                <th style="width: 15%;">SAC Code</th>
+                <th style="width: 15%;">Service Code</th>
                 <th style="width: 10%; text-align: center;">Qty</th>
-                <th style="width: 20%; text-align: right;">Amount (₹)</th>
+                <th style="width: 20%; text-align: right;">Amount ({{ $curr }})</th>
             </tr>
         </thead>
         <tbody>
@@ -161,7 +168,7 @@
                 </td>
                 <td style="font-family: monospace;">999293</td>
                 <td style="text-align: center;">1</td>
-                <td style="text-align: right;">₹{{ number_format($invoice->subtotal, 2) }}</td>
+                <td style="text-align: right;">{{ $curr }}{{ number_format($invoice->subtotal, 2) }}</td>
             </tr>
         </tbody>
     </table>
@@ -170,33 +177,40 @@
     <table class="totals-table">
         <tr>
             <td>Taxable Subtotal</td>
-            <td style="text-align: right; font-weight: bold;">₹{{ number_format($invoice->subtotal, 2) }}</td>
+            <td style="text-align: right; font-weight: bold;">{{ $curr }}{{ number_format($invoice->subtotal, 2) }}</td>
         </tr>
         @if($invoice->discount_amount > 0)
         <tr>
             <td>Special Concession / Discount</td>
-            <td style="text-align: right; color: green;">- ₹{{ number_format($invoice->discount_amount, 2) }}</td>
+            <td style="text-align: right; color: green;">- {{ $curr }}{{ number_format($invoice->discount_amount, 2) }}</td>
         </tr>
         @endif
+        @if(\App\Support\CountryProfile::code() === 'IN')
         <tr>
-            <td>CGST @ 9.0%</td>
-            <td style="text-align: right;">₹{{ number_format($invoice->tax_amount / 2, 2) }}</td>
+            <td>CGST @ {{ number_format($taxRate / 2, 1) }}%</td>
+            <td style="text-align: right;">{{ $curr }}{{ number_format($invoice->tax_amount / 2, 2) }}</td>
         </tr>
         <tr>
-            <td>SGST @ 9.0%</td>
-            <td style="text-align: right;">₹{{ number_format($invoice->tax_amount / 2, 2) }}</td>
+            <td>SGST @ {{ number_format($taxRate / 2, 1) }}%</td>
+            <td style="text-align: right;">{{ $curr }}{{ number_format($invoice->tax_amount / 2, 2) }}</td>
         </tr>
+        @else
+        <tr>
+            <td>{{ $taxLabel }} @ {{ number_format($taxRate, 1) }}%</td>
+            <td style="text-align: right;">{{ $curr }}{{ number_format($invoice->tax_amount, 2) }}</td>
+        </tr>
+        @endif
         <tr style="background: #f1f5f9; font-weight: bold; font-size: 11pt;">
             <td>Total Invoice Amount</td>
-            <td style="text-align: right; color: #1e3a8a;">₹{{ number_format($invoice->total_amount, 2) }}</td>
+            <td style="text-align: right; color: #1e3a8a;">{{ $curr }}{{ number_format($invoice->total_amount, 2) }}</td>
         </tr>
         <tr style="color: green; font-weight: bold;">
             <td>Total Amount Paid</td>
-            <td style="text-align: right;">₹{{ number_format($invoice->paid_amount, 2) }}</td>
+            <td style="text-align: right;">{{ $curr }}{{ number_format($invoice->paid_amount, 2) }}</td>
         </tr>
         <tr style="font-weight: bold; color: {{ $invoice->balance_amount > 0 ? '#b91c1c' : '#15803d' }};">
             <td>Balance Due</td>
-            <td style="text-align: right;">₹{{ number_format($invoice->balance_amount, 2) }}</td>
+            <td style="text-align: right;">{{ $curr }}{{ number_format($invoice->balance_amount, 2) }}</td>
         </tr>
     </table>
 
@@ -210,10 +224,16 @@
             Customer / Student Signature
         </div>
         <div class="sig-box">
-            For {{ $invoice->tenant?->company?->trade_name ?? 'thrumble.driving-school' }}<br>
+            For {{ $invoice->tenant?->company?->trade_name ?? config('branding.name') }}<br>
             <strong>Authorized Signatory</strong>
         </div>
     </div>
+
+    @if(config('branding.powered_by'))
+    <div style="margin-top: 24px; text-align: center; font-size: 8pt; color: #94a3b8;">
+        {{ config('branding.powered_by') }}
+    </div>
+    @endif
 
 </body>
 </html>

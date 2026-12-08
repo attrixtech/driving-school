@@ -45,7 +45,7 @@
         </div>
         <div class="bg-white border border-slate-200 rounded p-2.5">
             <div class="text-[10px] uppercase font-bold text-slate-400">Platform Invoiced</div>
-            <div class="text-base font-bold text-slate-800 mt-0.5">₹{{ number_format($metrics['total_platform_invoiced']) }}</div>
+            <div class="text-base font-bold text-slate-800 mt-0.5">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($metrics['total_platform_invoiced']) }}</div>
             <div class="text-[10px] text-slate-400">Aggregate Gross</div>
         </div>
     </div>
@@ -155,21 +155,21 @@
             @csrf
             <div>
                 <label class="block text-[11px] font-medium text-slate-700">Academy Business Name *</label>
-                <input type="text" name="name" required placeholder="e.g. Taj Motor Driving School Agra" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded focus:border-blue-500 focus:outline-none">
+                <input type="text" name="name" required placeholder="e.g. {{ \App\Support\CountryProfile::sampleCompany(0) }}" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded focus:border-blue-500 focus:outline-none">
             </div>
             <div class="grid grid-cols-2 gap-2">
                 <div>
                     <label class="block text-[11px] font-medium text-slate-700">Contact Person *</label>
-                    <input type="text" name="contact_person" required placeholder="e.g. Suresh Kumar" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded focus:border-blue-500 focus:outline-none">
+                    <input type="text" name="contact_person" required placeholder="e.g. {{ \App\Support\CountryProfile::samplePerson(0) }}" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded focus:border-blue-500 focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-[11px] font-medium text-slate-700">Contact Phone *</label>
-                    <input type="text" name="phone" required placeholder="e.g. +91 98370 43210" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded focus:border-blue-500 focus:outline-none">
+                    <input type="text" name="phone" required placeholder="e.g. {{ \App\Support\CountryProfile::samplePhone(0) }}" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded focus:border-blue-500 focus:outline-none">
                 </div>
             </div>
             <div>
                 <label class="block text-[11px] font-medium text-slate-700">Owner Email Address *</label>
-                <input type="email" name="email" required placeholder="e.g. director@thrumble.driving-school" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded focus:border-blue-500 focus:outline-none">
+                <input type="email" name="email" required placeholder="e.g. director@{{ config('branding.domain') }}" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded focus:border-blue-500 focus:outline-none">
             </div>
             <div class="grid grid-cols-2 gap-2">
                 <div>

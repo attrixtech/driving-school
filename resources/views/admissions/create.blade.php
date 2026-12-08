@@ -1,12 +1,21 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    $curr = \App\Support\CountryProfile::currencySymbol();
+    $currLocale = str_replace('_', '-', \App\Support\CountryProfile::currencyLocale());
+    $taxLabel = \App\Support\CountryProfile::taxLabel();
+    $taxRate = \App\Support\CountryProfile::taxRate();
+@endphp
 <div class="max-w-4xl mx-auto space-y-4" 
      x-data="{
         selectedCourseId: '{{ $lead?->course_id ?? ($courses->first()?->id ?? '') }}',
         selectedPackageId: '',
         discount: 0,
         initialPayment: 0,
+        taxRate: {{ $taxRate }},
+        currencySymbol: @js($curr),
+        currencyLocale: @js($currLocale),
         courses: {{ $courses->toJson() }},
         packages: {{ $packages->toJson() }},
 
@@ -28,7 +37,7 @@
             return Math.max(0, this.baseFee - parseFloat(this.discount || 0));
         },
         get gstAmount() {
-            return Math.round((this.subtotal * 0.18) * 100) / 100;
+            return Math.round((this.subtotal * (this.taxRate / 100)) * 100) / 100;
         },
         get totalAmount() {
             return Math.round((this.subtotal + this.gstAmount) * 100) / 100;
@@ -42,7 +51,7 @@
     <div class="flex items-center justify-between pb-3 border-b border-slate-200">
         <div>
             <h1 class="text-base font-bold text-slate-900 tracking-tight">New Student Admission</h1>
-            <p class="text-xs text-slate-500">Register student, configure driving package, calculate GST, and record initial fee collection.</p>
+            <p class="text-xs text-slate-500">Register student, configure driving package, calculate {{ $taxLabel }}, and record initial fee collection.</p>
         </div>
         <a href="{{ route('students.index') }}" class="text-xs text-slate-600 hover:text-slate-900">&larr; Back to Students</a>
     </div>
@@ -131,11 +140,11 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-700 mb-1">City</label>
-                        <input type="text" name="city" value="{{ old('city', $lead?->city ?? 'Agra') }}" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
+                        <input type="text" name="city" value="{{ old('city', $lead?->city ?? \App\Support\CountryProfile::city()) }}" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-700 mb-1">Postal Code</label>
-                        <input type="text" name="postal_code" placeholder="282002" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
+                        <input type="text" name="postal_code" placeholder="{{ \App\Support\CountryProfile::postalCode() }}" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-700 mb-1">Guardian / Parent Name</label>
@@ -191,7 +200,7 @@
                     <select name="course_package_id" x-model="selectedPackageId" class="w-full form-select border border-slate-300 rounded px-2.5 py-1.5 text-xs">
                         <option value="">-- Standard Course Default --</option>
                         <template x-for="pkg in filteredPackages" :key="pkg.id">
-                            <option :value="pkg.id" x-text="pkg.name + ' - ₹' + parseFloat(pkg.package_fee).toLocaleString()"></option>
+                            <option :value="pkg.id" x-text="pkg.name + ' - ' + currencySymbol + parseFloat(pkg.package_fee).toLocaleString()"></option>
                         </template>
                     </select>
                 </div>
@@ -221,7 +230,7 @@
         <!-- 4. Fee Breakdown & Initial Payment (Live Auto-calculation) -->
         <div class="bg-white border border-slate-200 rounded-md shadow-xs p-4 space-y-3">
             <h2 class="text-xs font-bold text-slate-800 pb-2 border-b border-slate-100 uppercase tracking-wider text-[11px]">
-                4. Fee Structure & Payment Collection (18% GST Automated)
+                4. Fee Structure & Payment Collection ({{ $taxRate }}% {{ $taxLabel }} Automated)
             </h2>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -230,39 +239,39 @@
                 <div class="p-3 bg-slate-50 border border-slate-200 rounded text-xs space-y-2">
                     <div class="flex justify-between text-slate-600">
                         <span>Base Course / Package Fee:</span>
-                        <span class="font-semibold text-slate-900" x-text="'₹' + baseFee.toLocaleString('en-IN', {minimumFractionDigits: 2})"></span>
+                        <span class="font-semibold text-slate-900" x-text="currencySymbol + baseFee.toLocaleString(currencyLocale, {minimumFractionDigits: 2})"></span>
                     </div>
 
                     <div class="flex items-center justify-between text-slate-600">
-                        <span>Special Discount (₹):</span>
+                        <span>Special Discount ({{ $curr }}):</span>
                         <input type="number" step="0.01" name="discount_amount" x-model.number="discount" min="0" placeholder="0" class="w-24 form-input border border-slate-300 rounded px-2 py-1 text-right text-xs">
                     </div>
 
                     <div class="flex justify-between text-slate-600 pt-1 border-t border-slate-200">
                         <span>Taxable Subtotal:</span>
-                        <span class="font-semibold text-slate-900" x-text="'₹' + subtotal.toLocaleString('en-IN', {minimumFractionDigits: 2})"></span>
+                        <span class="font-semibold text-slate-900" x-text="currencySymbol + subtotal.toLocaleString(currencyLocale, {minimumFractionDigits: 2})"></span>
                     </div>
 
                     <div class="flex justify-between text-slate-600">
-                        <span>GST @ 18% (9% CGST + 9% SGST):</span>
-                        <span class="font-semibold text-slate-900" x-text="'₹' + gstAmount.toLocaleString('en-IN', {minimumFractionDigits: 2})"></span>
+                        <span>{{ $taxLabel }} @ {{ $taxRate }}%:</span>
+                        <span class="font-semibold text-slate-900" x-text="currencySymbol + gstAmount.toLocaleString(currencyLocale, {minimumFractionDigits: 2})"></span>
                     </div>
 
                     <div class="flex justify-between text-sm font-bold text-slate-900 pt-2 border-t border-slate-200 bg-white p-2 rounded">
                         <span>Total Payable Amount:</span>
-                        <span class="text-blue-700" x-text="'₹' + totalAmount.toLocaleString('en-IN', {minimumFractionDigits: 2})"></span>
+                        <span class="text-blue-700" x-text="currencySymbol + totalAmount.toLocaleString(currencyLocale, {minimumFractionDigits: 2})"></span>
                     </div>
 
                     <div class="flex justify-between text-xs font-semibold pt-1" :class="balanceDue <= 0 ? 'text-emerald-700' : 'text-rose-600'">
                         <span>Balance Due After Payment:</span>
-                        <span x-text="'₹' + balanceDue.toLocaleString('en-IN', {minimumFractionDigits: 2})"></span>
+                        <span x-text="currencySymbol + balanceDue.toLocaleString(currencyLocale, {minimumFractionDigits: 2})"></span>
                     </div>
                 </div>
 
                 <!-- Initial Payment Input -->
                 <div class="space-y-3 text-xs">
                     <div>
-                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Initial Payment Amount (₹)</label>
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Initial Payment Amount ({{ $curr }})</label>
                         <input type="number" step="0.01" name="initial_payment_amount" x-model.number="initialPayment" min="0" placeholder="0.00" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs font-semibold text-slate-900">
                         <span class="text-[10px] text-slate-400">Leave 0 if payment will be collected later.</span>
                     </div>

@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\Invoice;
 use App\Models\Notification;
+use App\Support\CountryProfile;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -38,7 +39,7 @@ class SaasAndSelfServiceTest extends TestCase
             'tenant_id' => null,
             'branch_id' => null,
             'name' => 'Platform Super Admin',
-            'email' => 'superadmin@thrumble.driving-school',
+            'email' => CountryProfile::demoEmail('superadmin'),
             'password' => bcrypt('password123'),
             'role_slug' => 'super_admin',
             'is_active' => true,
@@ -46,10 +47,10 @@ class SaasAndSelfServiceTest extends TestCase
         $this->superAdmin->syncRoles(['super_admin']);
 
         $this->tenant = Tenant::create([
-            'name' => 'thrumble.driving-school',
-            'slug' => 'thrumble-driving-school',
-            'email' => 'director@thrumble.driving-school',
-            'phone' => '+91 98370 43210',
+            'name' => config('branding.name'),
+            'slug' => 'driving-school-suite',
+            'email' => CountryProfile::demoEmail('director'),
+            'phone' => CountryProfile::phone(),
             'contact_person' => 'Director Admin',
             'status' => 'active',
             'subscription_plan' => 'Professional',
@@ -111,17 +112,17 @@ class SaasAndSelfServiceTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('SaaS Multi-Tenant Management');
-        $response->assertSee('thrumble.driving-school');
+        $response->assertSee(config('branding.name'));
     }
 
     public function test_superadmin_can_provision_new_tenant(): void
     {
         $response = $this->actingAs($this->superAdmin)
             ->post('/superadmin/tenants', [
-                'name' => 'Taj Speed Driving School Agra',
+                'name' => 'City Speed Driving Academy',
                 'contact_person' => 'Ramesh Gupta',
-                'email' => 'director@tajspeed.thrumble.driving-school',
-                'phone' => '+91 98379 77665',
+                'email' => 'director@cityspeed.example.com',
+                'phone' => CountryProfile::samplePhone(0),
                 'subscription_plan' => 'Enterprise',
                 'subscription_status' => 'active',
                 'max_branches' => 10,
@@ -131,7 +132,7 @@ class SaasAndSelfServiceTest extends TestCase
 
         $response->assertRedirect();
         $this->assertDatabaseHas('tenants', [
-            'name' => 'Taj Speed Driving School Agra',
+            'name' => 'City Speed Driving Academy',
             'subscription_plan' => 'Enterprise',
         ]);
     }

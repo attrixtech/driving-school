@@ -278,7 +278,7 @@ class CalendarScheduleSeeder extends Seeder
                 'start_time' => '10:00:00',
                 'end_time' => '11:30:00',
                 'max_seats' => 25,
-                'room_or_link' => 'Sanjay Place Classroom 101',
+                'room_or_link' => $branchMain->name . ' Classroom 101',
                 'status' => 'scheduled',
             ],
             [
@@ -302,7 +302,7 @@ class CalendarScheduleSeeder extends Seeder
                 'start_time' => '11:00:00',
                 'end_time' => '12:30:00',
                 'max_seats' => 20,
-                'room_or_link' => 'Kamla Nagar Interactive Lab',
+                'room_or_link' => $branchSecondary->name . ' Interactive Lab',
                 'status' => 'scheduled',
             ],
             [
@@ -314,7 +314,7 @@ class CalendarScheduleSeeder extends Seeder
                 'start_time' => '16:00:00',
                 'end_time' => '17:30:00',
                 'max_seats' => 30,
-                'room_or_link' => 'meet.google.com/rto-thrumble-driving-school',
+                'room_or_link' => 'meet.google.com/theory-' . \Illuminate\Support\Str::slug(config('branding.name')),
                 'status' => 'completed',
             ],
         ];

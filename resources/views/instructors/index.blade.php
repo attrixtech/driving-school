@@ -127,11 +127,11 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-700 mb-1">Phone Number *</label>
-                        <input type="text" name="phone" required placeholder="+91 98370 00000" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
+                        <input type="text" name="phone" required placeholder="{{ \App\Support\CountryProfile::samplePhone(0) }}" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-700 mb-1">Email Address</label>
-                        <input type="email" name="email" placeholder="anand@thrumble.driving-school" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
+                        <input type="email" name="email" placeholder="instructor@{{ config('branding.domain') }}" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
                     </div>
                 </div>
 
@@ -152,7 +152,7 @@
                         <input type="number" name="experience_years" value="5" min="0" required class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Monthly Salary (₹)</label>
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Monthly Salary ({{ \App\Support\CountryProfile::currencySymbol() }})</label>
                         <input type="number" step="0.01" name="monthly_salary" placeholder="25000.00" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
                     </div>
                 </div>

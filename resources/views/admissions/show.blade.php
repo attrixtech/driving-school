@@ -97,9 +97,14 @@
     </div>
 
     <!-- Financial Breakdown Card -->
+    @php
+        $curr = $admission->tenant?->company?->currency_symbol ?? \App\Support\CountryProfile::currencySymbol();
+        $taxLabel = \App\Support\CountryProfile::taxLabel();
+        $taxRate = \App\Support\CountryProfile::taxRate();
+    @endphp
     <div class="bg-white border border-slate-200 rounded-md shadow-xs p-4 space-y-3">
         <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-            <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider text-[11px]">Fee Account & GST Invoice</h2>
+            <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider text-[11px]">Fee Account & {{ $taxLabel }} Invoice</h2>
             <div>
                 @if($admission->payment_status === 'paid')
                     <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase">Fully Paid</span>
@@ -114,23 +119,23 @@
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
             <div class="p-2.5 bg-slate-50 border border-slate-200 rounded">
                 <div class="text-[10px] uppercase font-bold text-slate-400">Course Base Fee</div>
-                <div class="text-sm font-bold text-slate-800 mt-0.5">₹{{ number_format($admission->course_fee, 2) }}</div>
+                <div class="text-sm font-bold text-slate-800 mt-0.5">{{ $curr }}{{ number_format($admission->course_fee, 2) }}</div>
             </div>
             <div class="p-2.5 bg-slate-50 border border-slate-200 rounded">
                 <div class="text-[10px] uppercase font-bold text-slate-400">Discount</div>
-                <div class="text-sm font-bold text-emerald-600 mt-0.5">- ₹{{ number_format($admission->discount_amount, 2) }}</div>
+                <div class="text-sm font-bold text-emerald-600 mt-0.5">- {{ $curr }}{{ number_format($admission->discount_amount, 2) }}</div>
             </div>
             <div class="p-2.5 bg-slate-50 border border-slate-200 rounded">
-                <div class="text-[10px] uppercase font-bold text-slate-400">GST (18%)</div>
-                <div class="text-sm font-bold text-slate-800 mt-0.5">+ ₹{{ number_format($admission->tax_amount, 2) }}</div>
+                <div class="text-[10px] uppercase font-bold text-slate-400">{{ $taxLabel }} ({{ $taxRate }}%)</div>
+                <div class="text-sm font-bold text-slate-800 mt-0.5">+ {{ $curr }}{{ number_format($admission->tax_amount, 2) }}</div>
             </div>
             <div class="p-2.5 bg-blue-50 border border-blue-200 rounded">
                 <div class="text-[10px] uppercase font-bold text-blue-600">Total Invoice</div>
-                <div class="text-sm font-bold text-blue-800 mt-0.5">₹{{ number_format($admission->total_amount, 2) }}</div>
+                <div class="text-sm font-bold text-blue-800 mt-0.5">{{ $curr }}{{ number_format($admission->total_amount, 2) }}</div>
             </div>
             <div class="p-2.5 {{ $admission->balance_amount <= 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800' }} border rounded">
                 <div class="text-[10px] uppercase font-bold">Balance Due</div>
-                <div class="text-sm font-bold mt-0.5">₹{{ number_format($admission->balance_amount, 2) }}</div>
+                <div class="text-sm font-bold mt-0.5">{{ $curr }}{{ number_format($admission->balance_amount, 2) }}</div>
             </div>
         </div>
 
@@ -143,7 +148,7 @@
                         <tr class="bg-slate-50 text-[10px] uppercase font-bold text-slate-400 border-b border-slate-200">
                             <th class="py-1.5 px-3">Invoice No</th>
                             <th class="py-1.5 px-3">Date</th>
-                            <th class="py-1.5 px-3">Total (inc. GST)</th>
+                            <th class="py-1.5 px-3">Total (inc. {{ $taxLabel }})</th>
                             <th class="py-1.5 px-3">Paid</th>
                             <th class="py-1.5 px-3">Balance</th>
                             <th class="py-1.5 px-3">Status</th>
@@ -154,10 +159,10 @@
                             <tr>
                                 <td class="py-2 px-3 font-mono font-semibold text-slate-900">{{ $inv->invoice_number }}</td>
                                 <td class="py-2 px-3">{{ $inv->invoice_date->format('d M Y') }}</td>
-                                <td class="py-2 px-3 font-semibold">₹{{ number_format($inv->total_amount, 2) }}</td>
-                                <td class="py-2 px-3 text-emerald-700">₹{{ number_format($inv->paid_amount, 2) }}</td>
+                                <td class="py-2 px-3 font-semibold">{{ $curr }}{{ number_format($inv->total_amount, 2) }}</td>
+                                <td class="py-2 px-3 text-emerald-700">{{ $curr }}{{ number_format($inv->paid_amount, 2) }}</td>
                                 <td class="py-2 px-3 font-semibold {{ $inv->balance_amount > 0 ? 'text-rose-600' : 'text-slate-500' }}">
-                                    ₹{{ number_format($inv->balance_amount, 2) }}
+                                    {{ $curr }}{{ number_format($inv->balance_amount, 2) }}
                                 </td>
                                 <td class="py-2 px-3">
                                     <span class="px-1.5 py-0.2 rounded text-[10px] font-bold uppercase {{ $inv->status === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
@@ -190,7 +195,7 @@
                             <tr>
                                 <td class="py-2 px-3 font-mono font-semibold text-slate-900">{{ $pmt->receipt_number }}</td>
                                 <td class="py-2 px-3">{{ $pmt->payment_date->format('d M Y') }}</td>
-                                <td class="py-2 px-3 font-bold text-emerald-700">₹{{ number_format($pmt->amount, 2) }}</td>
+                                <td class="py-2 px-3 font-bold text-emerald-700">{{ $curr }}{{ number_format($pmt->amount, 2) }}</td>
                                 <td class="py-2 px-3 uppercase text-[10px] font-semibold text-slate-700">{{ $pmt->payment_mode }}</td>
                                 <td class="py-2 px-3 text-slate-500 font-mono">{{ $pmt->transaction_reference ?? 'Cash Deposit' }}</td>
                             </tr>

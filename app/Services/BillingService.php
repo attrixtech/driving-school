@@ -72,7 +72,7 @@ class BillingService
             ActivityLog::record(
                 'billing',
                 'payment',
-                "Recorded payment of ₹{$amount} with Receipt #{$receiptNumber}",
+                "Recorded payment of " . \App\Support\CountryProfile::formatMoney($amount) . " with Receipt #{$receiptNumber}",
                 ['payment_id' => $payment->id, 'amount' => $amount]
             );
 
@@ -107,7 +107,7 @@ class BillingService
             ActivityLog::record(
                 'billing',
                 'expense',
-                "Recorded expense of ₹{$expense->amount} ({$expense->title})",
+                "Recorded expense of " . \App\Support\CountryProfile::formatMoney($expense->amount) . " ({$expense->title})",
                 ['expense_id' => $expense->id]
             );
 

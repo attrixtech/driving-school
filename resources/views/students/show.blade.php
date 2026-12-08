@@ -308,11 +308,11 @@
                                 <span class="font-bold text-slate-900">Admission #{{ $adm->admission_number }}</span>
                                 <span class="text-slate-500 ml-1">({{ $adm->course?->name }})</span>
                             </div>
-                            <span class="font-bold text-slate-800">Total: ₹{{ number_format($adm->total_amount, 2) }}</span>
+                            <span class="font-bold text-slate-800">Total: {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($adm->total_amount, 2) }}</span>
                         </div>
                         <div class="flex items-center justify-between pt-2 text-[11px]">
-                            <span>Paid: <strong class="text-emerald-700">₹{{ number_format($adm->paid_amount, 2) }}</strong></span>
-                            <span>Balance Due: <strong class="{{ $adm->balance_amount > 0 ? 'text-rose-600' : 'text-slate-500' }}">₹{{ number_format($adm->balance_amount, 2) }}</strong></span>
+                            <span>Paid: <strong class="text-emerald-700">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($adm->paid_amount, 2) }}</strong></span>
+                            <span>Balance Due: <strong class="{{ $adm->balance_amount > 0 ? 'text-rose-600' : 'text-slate-500' }}">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($adm->balance_amount, 2) }}</strong></span>
                             @if($adm->balance_amount > 0)
                                 <a href="{{ route('billing.payments') }}?collect=1&student_id={{ $student->id }}&admission_id={{ $adm->id }}" class="px-2 py-0.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[10px] font-semibold">
                                     + Collect Fee
@@ -459,7 +459,7 @@
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-700 mb-1">RTO Office</label>
-                        <input type="text" name="dl_rto_office" value="{{ $student->dl_rto_office ?? 'UP-80 Agra RTO' }}" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
+                        <input type="text" name="dl_rto_office" value="{{ $student->dl_rto_office ?? (\App\Support\CountryProfile::city() . ' Licensing Office') }}" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
                     </div>
                 </div>
 

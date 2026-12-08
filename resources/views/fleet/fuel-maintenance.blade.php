@@ -53,8 +53,8 @@
                                 <span class="text-[10px] text-slate-400">({{ $fl->vehicle?->model }})</span>
                             </td>
                             <td class="py-2 px-3 font-medium">{{ $fl->liters }} Liters</td>
-                            <td class="py-2 px-3 text-slate-600">₹{{ number_format($fl->cost_per_liter, 2) }}</td>
-                            <td class="py-2 px-3 font-bold text-emerald-700">₹{{ number_format($fl->total_cost, 2) }}</td>
+                            <td class="py-2 px-3 text-slate-600">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($fl->cost_per_liter, 2) }}</td>
+                            <td class="py-2 px-3 font-bold text-emerald-700">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($fl->total_cost, 2) }}</td>
                             <td class="py-2 px-3 font-mono">{{ number_format($fl->odometer_reading) }} km</td>
                             <td class="py-2 px-3 text-slate-500">{{ $fl->station_name ?? 'N/A' }}</td>
                         </tr>
@@ -91,7 +91,7 @@
                             <td class="py-2 px-3 capitalize font-medium">{{ str_replace('_', ' ', $m->service_type) }}</td>
                             <td class="py-2 px-3 text-slate-600">{{ $m->workshop_name ?? 'Authorized Center' }}</td>
                             <td class="py-2 px-3 font-mono text-[11px]">{{ $m->invoice_number ?? '-' }}</td>
-                            <td class="py-2 px-3 font-bold text-slate-900">₹{{ number_format($m->cost, 2) }}</td>
+                            <td class="py-2 px-3 font-bold text-slate-900">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($m->cost, 2) }}</td>
                             <td class="py-2 px-3 text-slate-500">
                                 {{ $m->next_service_due_date ? $m->next_service_due_date->format('d M Y') : '-' }}
                             </td>
@@ -142,7 +142,7 @@
                         <input type="number" step="0.01" name="liters" required placeholder="25.00" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Cost Per Liter (₹) *</label>
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Cost Per Liter ({{ \App\Support\CountryProfile::currencySymbol() }}) *</label>
                         <input type="number" step="0.01" name="cost_per_liter" value="102.80" required class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
                     </div>
                 </div>
@@ -150,7 +150,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-700 mb-1">Fuel Station</label>
-                        <input type="text" name="station_name" placeholder="Indian Oil Sanjay Place, Agra" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
+                        <input type="text" name="station_name" placeholder="City Fuel Station" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-700 mb-1">Receipt / Bill No</label>
@@ -198,7 +198,7 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Total Cost (₹) *</label>
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Total Cost ({{ \App\Support\CountryProfile::currencySymbol() }}) *</label>
                         <input type="number" step="0.01" name="cost" required placeholder="3500.00" class="w-full form-input border border-slate-300 rounded px-2.5 py-1.5 text-xs font-semibold">
                     </div>
                 </div>

@@ -9,6 +9,7 @@ use App\Models\Student;
 use App\Models\User;
 use App\Services\BillingService;
 use App\Services\ProgressTrackerService;
+use App\Support\CountryProfile;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -25,7 +26,7 @@ class BillingAndProgressTest extends TestCase
 
     public function test_payment_updates_invoice_and_admission_balances(): void
     {
-        $owner = User::where('email', 'owner@thrumble.driving-school')->first();
+        $owner = User::where('email', CountryProfile::demoEmail('owner'))->first();
         $this->actingAs($owner);
 
         $invoice = Invoice::where('status', 'partially_paid')->first();
@@ -52,7 +53,7 @@ class BillingAndProgressTest extends TestCase
 
     public function test_mock_test_and_certificate_verification(): void
     {
-        $owner = User::where('email', 'owner@thrumble.driving-school')->first();
+        $owner = User::where('email', CountryProfile::demoEmail('owner'))->first();
         $this->actingAs($owner);
 
         $student = Student::first();
